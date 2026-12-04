@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="pager(pg)" class="pager" th:if="${pg.pages() > 1}" aria-label="Страницы">
+  <a th:if="${pg.page() > 1}" th:href="${uri + '?' + qs + '&page=' + (pg.page() - 1)}">← назад</a>
+  <span th:text="${pg.page()} + ' / ' + ${pg.pages()}">1 / 3</span>
+  <a th:if="${pg.page() < pg.pages()}" th:href="${uri + '?' + qs + '&page=' + (pg.page() + 1)}">вперёд →</a>
+</nav>
+</body>
+</html>

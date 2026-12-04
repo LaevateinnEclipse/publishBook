@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Загрузка рукописи · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Новая рукопись</p><h1>Положить на <em>стол редактору</em></h1>
+    <p class="lead">Вставьте текст или приложите файл .txt / .md. До принятия редактором рукопись можно удалить; после — уже нельзя.</p></div>
+  <form th:action="@{/author/manuscripts}" method="post" enctype="multipart/form-data" data-save>
+    <div class="grid2">
+      <label class="f"><span>Название</span><input type="text" name="title" required minlength="2" maxlength="120"></label>
+      <label class="f"><span>Жанр</span><select name="genreId"><option th:each="g : ${genres}" th:value="${g.id()}" th:text="${g.name()}"></option></select></label>
+    </div>
+    <label class="f"><span>Желаемый стиль иллюстраций (необязательно)</span><select name="styleId"><option value="">— не важно —</option>
+      <option th:each="s : ${styles}" th:value="${s.id()}" th:text="${s.name()}"></option></select></label>
+    <label class="f"><span>Текст рукописи (минимум 100 символов)</span><textarea name="text" rows="14" placeholder="Начните с первой строки…"></textarea></label>
+    <label class="f"><span>…или файл (.txt, .md, до 5 МБ)</span><input type="file" name="file" accept=".txt,.md,text/plain"></label>
+    <div class="actions"><button class="btn red" type="submit">Отправить редактору</button><a class="btn ghost" th:href="@{/author}">Отмена</a></div>
+  </form>
+</main>
+</body>
+</html>

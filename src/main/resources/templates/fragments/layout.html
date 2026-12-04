@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" th:fragment="shell(title, content)"
+      th:data-theme="${settings?.theme() ?: 'light'}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <title th:replace="${title}">ghost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/ghost.css}">
+  <script th:src="@{/js/ghost.js}" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ghost" viewBox="0 0 40 48">
+    <path d="M5 45V17C5 8 11.5 2.5 20 2.5S35 8 35 17v28l-4.7-4.2-4.8 4.2-4.5-4.2-4.5 4.2-4.8-4.2z" fill="currentColor"/>
+    <circle cx="14.2" cy="19" r="2.8" style="fill:var(--paper)"/><circle cx="25.8" cy="19" r="2.8" style="fill:var(--paper)"/>
+    <ellipse cx="20" cy="28" rx="3" ry="3.6" style="fill:var(--paper)"/>
+  </symbol>
+</svg>
+<a class="skip" href="#main">К содержимому</a>
+
+<header class="masthead">
+  <div class="mast-l">Книжное издательство<br><span>книги · журналы · комиксы · газеты</span></div>
+  <a class="brand" th:href="@{/}"><svg class="logo"><use href="#ghost"/></svg><b>ghost</b></a>
+  <div class="mast-r">
+    <th:block th:if="${me != null}">
+      <span th:text="${me.fullName}">Имя Фамилия</span>
+      <span class="role" th:text="${roleTitle}">роль</span>
+      <button class="btn-i" id="themeBtn" type="button" title="Светлая / тёмная тема" aria-label="Сменить тему">◐</button>
+      <form th:action="@{/logout}" method="post"><button class="lnk" type="submit">Выйти</button></form>
+    </th:block>
+  </div>
+</header>
+<div class="rule-d"></div>
+
+<div class="frame" th:classappend="${me == null} ? 'solo'">
+  <aside class="toc" th:if="${me != null}">
+    <h6>Оглавление</h6>
+    <ol>
+      <li th:each="n : ${nav}">
+        <a th:href="@{${n.href()}}" th:classappend="${uri == n.href() or (n.prefix() and #strings.startsWith(uri, n.href() + '/'))} ? 'on'">
+          <i th:text="${n.num()}">I</i><b></b><span th:text="${n.label()}">Раздел</span>
+        </a>
+      </li>
+    </ol>
+    <p class="hint">Ctrl+K — быстрый переход<br>? — справка по клавишам</p>
+  </aside>
+  <div class="content">
+    <div class="flash ok" th:if="${ok != null}" th:text="${ok}" role="status"></div>
+    <div class="flash err" th:if="${err != null}" th:text="${err}" role="alert"></div>
+    <main id="main" th:replace="${content}">содержимое</main>
+  </div>
+</div>
+
+<footer class="foot">ghost · система учёта издательства · учебный проект</footer>
+
+<dialog id="help">
+  <h3>Горячие клавиши</h3>
+  <table class="hk">
+    <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Быстрый переход по разделам</td></tr>
+    <tr><td><kbd>?</kbd></td><td>Эта справка</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Выбор строки в реестре</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Открыть выбранную рукопись</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Сохранить изменения в форме</td></tr>
+    <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>Принять / отклонить рукопись</td></tr>
+    <tr><td><kbd>V</kbd></td><td>Открыть портфолио художника</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Экспорт отчёта (бухгалтерия)</td></tr>
+  </table>
+  <form method="dialog" class="actions" style="margin-top:1rem"><button class="btn sm">Закрыть</button></form>
+</dialog>
+<dialog id="palette">
+  <input id="pq" type="search" placeholder="Куда перейти?" autocomplete="off">
+  <ul id="pl"></ul>
+</dialog>
+</body>
+</html>

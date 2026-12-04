@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Договор · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="${c.type() == 'author' ? 'Авторский договор' : 'Договор художника'}">тип</p>
+    <h1 th:text="${c.number()}">GH-…</h1>
+    <p style="margin-top:1rem"><span class="stamp big" th:classappend="${c.status()}" th:text="${@labels.status(c.status())}">статус</span>
+      <a class="mono" style="margin-left:1rem" th:href="@{/accountant/contracts}">← к реестру</a>
+      <a class="btn sm" style="margin-left:1rem" th:href="@{/contracts/{id}/pdf(id=${c.id()})}">Скачать договор (PDF)</a></p>
+  </div>
+
+  <div class="slips">
+    <div class="slip"><div class="l">Сторона</div><div class="n" style="font-size:1.7rem" th:text="${c.party()}">ФИО</div><div class="mono muted" th:text="${c.subject()}">предмет</div></div>
+    <div class="slip"><div class="l">Сумма договора</div><div class="n" th:text="${#numbers.formatDecimal(c.price(), 1, 'WHITESPACE', 0, 'COMMA')} + ' ₽'">0</div></div>
+    <div class="slip"><div class="l">Выставлено счетов</div><div class="n" th:text="${#numbers.formatDecimal(c.invoiced(), 1, 'WHITESPACE', 0, 'COMMA')} + ' ₽'">0</div></div>
+    <div class="slip"><div class="l">Выплачено</div><div class="n" th:text="${#numbers.formatDecimal(c.paid(), 1, 'WHITESPACE', 0, 'COMMA')} + ' ₽'">0</div></div>
+  </div>
+  <div class="bar" style="margin-bottom:2rem"><i th:style="'width:' + ${@fmt.percent(c.paid(), c.price())} + '%'"></i></div>
+
+  <p class="empty" th:if="${c.status() != 'active'}">Счета и выплаты доступны только по действующему (подписанному) договору.</p>
+
+  <div class="two" th:if="${c.status() == 'active'}">
+    <section>
+      <h3 style="margin-top:0">Счета</h3>
+      <div class="ledger-wrap"><table class="ledger">
+        <thead><tr><th>№</th><th>Выставлен</th><th class="num">Сумма</th><th>Статус</th></tr></thead>
+        <tbody>
+          <tr th:each="i : ${invoices}"><td class="num" th:text="${i.id()}">1</td><td class="mono" th:text="${#temporals.format(i.issued(), settings.dateFormat())}">дата</td>
+            <td class="num" th:text="${#numbers.formatDecimal(i.amount(), 1, 'WHITESPACE', 2, 'COMMA')}">0</td>
+            <td><span class="stamp" th:classappend="${i.status() == 'paid'} ? 'approved' : 'pending'" th:text="${i.status() == 'paid'} ? 'оплачен' : 'выставлен'">статус</span></td></tr>
+          <tr th:if="${invoices.isEmpty()}"><td colspan="4" class="empty">Счетов нет</td></tr>
+        </tbody>
+      </table></div>
+      <form th:action="@{/accountant/contracts/{id}/invoices(id=${c.id()})}" method="post" class="filters" style="grid-template-columns:1fr auto;margin-top:1rem">
+        <label class="f"><span>Сумма нового счёта, ₽</span><input type="number" name="amount" min="0.01" step="0.01" required></label>
+        <button class="btn" type="submit">Выставить счёт</button>
+      </form>
+    </section>
+    <section>
+      <h3 style="margin-top:0">Выплаты</h3>
+      <div class="ledger-wrap"><table class="ledger">
+        <thead><tr><th>Дата</th><th>Основание</th><th class="num">Сумма</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${payments}"><td class="mono" th:text="${#temporals.format(p.at(), settings.dateFormat())}">дата</td>
+            <td th:text="${p.invoiceId() != null ? 'счёт № ' + p.invoiceId() : '—'}">—</td>
+            <td class="num" th:text="${#numbers.formatDecimal(p.amount(), 1, 'WHITESPACE', 2, 'COMMA')}">0</td></tr>
+          <tr th:if="${payments.isEmpty()}"><td colspan="3" class="empty">Выплат нет</td></tr>
+        </tbody>
+      </table></div>
+      <form th:action="@{/accountant/contracts/{id}/payments(id=${c.id()})}" method="post" class="slip" style="margin-top:1rem"
+            data-confirm="Провести выплату? Проведённую операцию изменить или удалить нельзя.">
+        <div class="grid2">
+          <label class="f"><span>Сумма, ₽</span><input type="number" name="amount" min="0.01" step="0.01" required></label>
+          <label class="f"><span>По счёту</span><select name="invoice"><option value="">— без счёта —</option>
+            <option th:each="i : ${invoices}" th:if="${i.status() != 'paid'}" th:value="${i.id()}"
+                    th:text="${'№ ' + i.id() + ' — осталось ' + @fmt.money(@fmt.sub(i.amount(), i.paid()))}"></option></select></label>
+        </div>
+        <button class="btn red" type="submit">Провести выплату</button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

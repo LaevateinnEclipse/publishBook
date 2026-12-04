@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Договоры и выплаты · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Бухгалтерия</p><h1>Договоры и <em>выплаты</em></h1>
+    <p class="lead">Реестр договоров с авторами и художниками. Откройте договор, чтобы выставить счёт или провести выплату.</p></div>
+
+  <div class="chips">
+    <a class="chip" th:classappend="${(status == null or status == '') and (type == null or type == '')} ? 'on'" th:href="@{/accountant/contracts(all=1)}">все</a>
+    <a class="chip" th:classappend="${status == 'active'} ? 'on'" th:href="@{/accountant/contracts(status='active')}">действующие</a>
+    <a class="chip" th:classappend="${status == 'pending'} ? 'on'" th:href="@{/accountant/contracts(status='pending')}">ждут подписи</a>
+    <a class="chip" th:classappend="${type == 'author'} ? 'on'" th:href="@{/accountant/contracts(type='author')}">авторские</a>
+    <a class="chip" th:classappend="${type == 'artist'} ? 'on'" th:href="@{/accountant/contracts(type='artist')}">художников</a>
+  </div>
+
+  <form method="get" th:action="@{/accountant/contracts}" class="filters" style="grid-template-columns:2fr 1fr 1fr 1fr auto">
+    <label class="f"><span>Номер договора</span><input type="search" name="q" th:value="${q}" placeholder="GH-2026-…"></label>
+    <label class="f"><span>Тип</span><select name="type"><option value="">любой</option>
+      <option value="author" th:selected="${type == 'author'}">авторский</option><option value="artist" th:selected="${type == 'artist'}">художника</option></select></label>
+    <label class="f"><span>Статус</span><select name="status"><option value="">любой</option>
+      <option value="pending" th:selected="${status == 'pending'}">ждёт подписи</option><option value="active" th:selected="${status == 'active'}">действует</option></select></label>
+    <label class="f"><span>Сортировка</span><select name="sort">
+      <option value="date" th:selected="${sort == 'date'}">по дате</option><option value="number" th:selected="${sort == 'number'}">по номеру</option>
+      <option value="price" th:selected="${sort == 'price'}">по сумме</option><option value="status" th:selected="${sort == 'status'}">по статусу</option></select></label>
+    <input type="hidden" name="dir" th:value="${dir}">
+    <button class="btn" type="submit">Применить</button>
+  </form>
+  <form method="post" th:action="@{/accountant/contracts/filter}" class="actions" style="margin-bottom:1rem">
+    <input type="hidden" name="type" th:value="${type}"><input type="hidden" name="status" th:value="${status}"><input type="hidden" name="q" th:value="${q}">
+    <input type="hidden" name="sort" th:value="${sort}"><input type="hidden" name="dir" th:value="${dir}">
+    <button class="btn ghost sm" type="submit">★ Сохранить фильтр по умолчанию</button>
+    <a class="mono" th:href="@{/accountant/contracts(sort=${sort}, dir=${dir == 'asc' ? 'desc' : 'asc'}, type=${type}, status=${status}, q=${q})}" th:text="${dir == 'asc' ? '↑ по возрастанию' : '↓ по убыванию'}">порядок</a>
+  </form>
+
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <caption th:text="'Найдено: ' + ${pg.total()}">Найдено</caption>
+    <thead><tr><th>Договор</th><th>Сторона</th><th>Предмет</th><th>Статус</th><th class="num">Сумма</th><th class="num">Выплачено</th><th class="num">Остаток</th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${pg.items()}" th:attr="data-href=@{/accountant/contracts/{id}(id=${c.id()})}">
+        <td><a class="mono" th:href="@{/accountant/contracts/{id}(id=${c.id()})}" th:text="${c.number()}">№</a>
+          <div class="mono muted" th:text="${c.type() == 'author' ? 'авторский' : 'художника'}">тип</div></td>
+        <td th:text="${c.party()}">ФИО</td>
+        <td th:text="${c.subject()}">предмет</td>
+        <td><span class="stamp" th:classappend="${c.status()}" th:text="${@labels.status(c.status())}">статус</span></td>
+        <td class="num" th:text="${#numbers.formatDecimal(c.price(), 1, 'WHITESPACE', 2, 'COMMA')}">0</td>
+        <td class="num" th:text="${#numbers.formatDecimal(c.paid(), 1, 'WHITESPACE', 2, 'COMMA')}">0</td>
+        <td class="num" th:text="${@fmt.money(@fmt.sub(c.price(), c.paid()))}">0</td>
+      </tr>
+      <tr th:if="${pg.items().isEmpty()}"><td colspan="7" class="empty">Договоров по этим условиям нет</td></tr>
+    </tbody>
+  </table></div>
+  <div th:replace="~{fragments/pager :: pager(${pg})}"></div>
+</main>
+</body>
+</html>

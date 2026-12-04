@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Макет · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="'Макет · ' + ${p.author()}">автор</p>
+    <h1 th:text="${p.title()}">Название</h1>
+    <p style="margin-top:1rem"><a class="mono" th:href="@{/editor/projects/{id}(id=${p.id()})}">← к проекту</a></p>
+  </div>
+
+  <!-- 1. макета ещё нет -->
+  <form th:if="${layout == null}" th:action="@{/editor/projects/{id}/layout(id=${p.id()})}" method="post" class="slip">
+    <p>Макет — это формат книги, обложка и порядок блоков: какой текст где стоит и где будет иллюстрация художника. Начните с формата.</p>
+    <label class="f"><span>Формат книги</span>
+      <select name="formatId"><option th:each="f : ${formats}" th:value="${f.id()}" th:text="${f.name()}"></option></select></label>
+    <button class="btn red" type="submit">Создать макет</button>
+  </form>
+
+  <th:block th:if="${layout != null}">
+    <p><span class="stamp big" th:classappend="${layout.status() == 'approved'} ? 'approved' : 'pending'"
+             th:text="${layout.status() == 'approved'} ? 'макет утверждён' : 'черновик'">статус</span></p>
+
+    <h2>Формат и обложка</h2>
+    <div class="two">
+      <section>
+        <h3 style="margin-top:0">Формат</h3>
+        <form th:if="${layout.status() == 'draft'}" th:action="@{/editor/projects/{id}/layout/format(id=${p.id()})}" method="post" class="actions">
+          <input type="hidden" name="layoutId" th:value="${layout.id()}">
+          <select name="formatId" style="max-width:16rem"><option th:each="f : ${formats}" th:value="${f.id()}" th:text="${f.name()}" th:selected="${f.id() == layout.formatId()}"></option></select>
+          <button class="btn sm" type="submit">Сохранить</button>
+        </form>
+        <p th:if="${layout.status() == 'approved'}"><b class="mono" th:text="${layout.format()}">A5</b></p>
+      </section>
+      <section>
+        <h3 style="margin-top:0">Обложка</h3>
+        <a th:if="${layout.coverId() != null}" th:href="@{/files/illustration/{id}(id=${layout.coverId()})}" target="_blank" rel="noopener">
+          <img class="thumb" th:src="@{/files/illustration/{id}(id=${layout.coverId()})}" alt="Обложка"></a>
+        <p class="muted" th:if="${layout.coverId() == null}">Обложка не выбрана.</p>
+        <form th:if="${layout.status() == 'draft' and !covers.isEmpty()}" th:action="@{/editor/projects/{id}/layout/cover(id=${p.id()})}" method="post" class="actions" style="margin-top:.6rem">
+          <input type="hidden" name="layoutId" th:value="${layout.id()}">
+          <select name="illustrationId" style="max-width:18rem"><option th:each="c : ${covers}" th:value="${c.id()}" th:text="${'Обложка № ' + c.id() + ' — ' + c.artist()}" th:selected="${c.id() == layout.coverId()}"></option></select>
+          <button class="btn sm" type="submit">Выбрать</button>
+        </form>
+        <p class="muted" th:if="${layout.status() == 'draft' and covers.isEmpty()}">Нет согласованных обложек — согласуйте обложку художника в проекте.</p>
+      </section>
+    </div>
+
+    <h2 id="blocks">Блоки макета — где какой текст и где какая иллюстрация</h2>
+    <div class="flash err" th:if="${layout.status() == 'draft' and !unplaced.isEmpty()}">
+      Не размещён текст глав: <b th:each="c, s : ${unplaced}" th:text="${c.ordinal() + '. ' + c.name() + (s.last ? '' : ', ')}">глава</b>
+    </div>
+    <div class="ledger-wrap"><table class="ledger">
+      <thead><tr><th class="num">№</th><th>Текст</th><th>Иллюстрация</th><th>Положение</th><th>Заметка</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${blocks}">
+          <td class="num" th:text="${b.position()}">1</td>
+          <td><span th:if="${b.chapterId() != null}" th:text="${b.ordinal() + '. ' + b.chapterName()}">глава</span>
+            <span class="muted" th:if="${b.chapterId() == null}">— только иллюстрация —</span></td>
+          <td><a th:if="${b.illustrationId() != null}" th:href="@{/files/illustration/{id}(id=${b.illustrationId()})}" target="_blank" rel="noopener">
+              <img class="thumb" th:src="@{/files/illustration/{id}(id=${b.illustrationId()})}" alt="Иллюстрация"></a>
+            <span class="muted" th:if="${b.illustrationId() == null}">—</span></td>
+          <td th:text="${b.illustrationId() != null} ? ${@labels.status(b.imagePosition())} : '—'">положение</td>
+          <td th:text="${b.note() ?: ''}">заметка</td>
+          <td><div class="actions" th:if="${layout.status() == 'draft'}">
+            <form class="inline" th:action="@{/editor/projects/{id}/layout/blocks/{bid}/move(id=${p.id()}, bid=${b.id()})}" method="post"><input type="hidden" name="dir" value="-1"><button class="btn sm ghost" type="submit" title="Выше">↑</button></form>
+            <form class="inline" th:action="@{/editor/projects/{id}/layout/blocks/{bid}/move(id=${p.id()}, bid=${b.id()})}" method="post"><input type="hidden" name="dir" value="1"><button class="btn sm ghost" type="submit" title="Ниже">↓</button></form>
+            <form class="inline" th:action="@{/editor/projects/{id}/layout/blocks/{bid}/delete(id=${p.id()}, bid=${b.id()})}" method="post"><button class="lnk" type="submit">убрать</button></form>
+          </div></td>
+        </tr>
+        <tr th:if="${blocks.isEmpty()}"><td colspan="6" class="empty">Блоков пока нет — добавьте первый ниже.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="mono muted" th:text="'Ориентировочный объём: ' + ${estimate} + ' стр. (точное число запишется при утверждении)'">объём</p>
+
+    <form th:if="${layout.status() == 'draft'}" th:action="@{/editor/projects/{id}/layout/blocks(id=${p.id()})}" method="post" class="slip" style="margin-top:1rem">
+      <input type="hidden" name="layoutId" th:value="${layout.id()}">
+      <div class="grid3">
+        <label class="f"><span>Текст (глава)</span><select name="chapterId"><option value="">— без текста —</option>
+          <option th:each="c : ${chapters}" th:value="${c.id()}" th:text="${c.ordinal() + '. ' + c.name()}"></option></select></label>
+        <label class="f"><span>Иллюстрация художника</span><select name="illustrationId"><option value="">— без иллюстрации —</option>
+          <option th:each="i : ${inner}" th:value="${i.id()}" th:text="${'№ ' + i.id() + ' — ' + i.artist()}"></option></select></label>
+        <label class="f"><span>Где изображение</span><select name="imagePosition">
+          <option value="top">над текстом</option><option value="bottom">под текстом</option><option value="full">на всю страницу</option></select></label>
+      </div>
+      <label class="f"><span>Заметка для производства (необязательно)</span><input type="text" name="note" maxlength="200"></label>
+      <button class="btn" type="submit">Добавить блок</button>
+    </form>
+
+    <div class="actions" style="margin-top:1.4rem">
+      <form th:if="${layout.status() == 'draft'}" th:action="@{/editor/projects/{id}/layout/approve(id=${p.id()})}" method="post" data-confirm="Утвердить макет? После этого изменить его нельзя.">
+        <input type="hidden" name="layoutId" th:value="${layout.id()}"><button class="btn red" type="submit">Утвердить макет</button></form>
+      <a class="btn ghost" th:href="@{/editor/layouts/{id}/pdf(id=${layout.id()})}">Скачать макет (PDF)</a>
+      <a class="btn" th:if="${layout.status() == 'approved'}" th:href="@{/editor/projects/{id}/edition(id=${p.id()})}">Дальше: тираж →</a>
+    </div>
+  </th:block>
+</main>
+</body>
+</html>

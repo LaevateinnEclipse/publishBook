@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Заказ на печать · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker" th:text="'Заказ на печать № ' + ${e.id()}">Заказ</p><h1>Бланк заказа <em>типографии</em></h1></div>
+  <ul class="rows">
+    <li><span>Типография</span><b th:text="${e.printing()}">типография</b></li>
+    <li><span>Контакт</span><b class="mono" th:text="${e.printingEmail()}">email</b></li>
+    <li><span>Издание</span><b th:text="${e.title()}">Название</b></li>
+    <li><span>Формат / объём</span><b class="mono" th:text="${e.format() + ', ' + e.pages() + ' стр.'}">A5</b></li>
+    <li><span>Материалы</span><b th:text="${e.materials()}">материалы</b></li>
+    <li><span>Тираж</span><b class="mono" th:text="${e.copies()} + ' экз.'">0</b></li>
+    <li><span>Стоимость заказа</span><b class="mono" th:text="${@fmt.money(e.price())} + ' ₽'">0</b></li>
+    <li><span>Статус</span><span class="stamp" th:classappend="${e.status()}" th:text="${@labels.status(e.status())}">статус</span></li>
+  </ul>
+  <p class="actions" style="margin-top:1.6rem"><a class="btn" th:href="@{/production/editions}">← К тиражам</a><span class="muted mono">Печать страницы: Ctrl+P</span></p>
+</main>
+</body>
+</html>

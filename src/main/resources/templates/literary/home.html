@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Проекты · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Литературный редактор</p><h1>Назначенные <em>проекты</em></h1>
+    <p class="lead">Правьте текст, разбивайте произведение на главы и следите, какие главы уже согласовал редактор проекта.</p></div>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>Проект</th><th>Стадия</th><th class="num">Глав</th><th>Согласовано</th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${items}" th:attr="data-href=@{/literary/projects/{id}(id=${p.id()})}">
+        <td><a class="t" style="text-decoration:none" th:href="@{/literary/projects/{id}(id=${p.id()})}" th:text="${p.title()}">Название</a>
+          <div class="mono muted" th:text="${p.author()}">автор</div></td>
+        <td><span class="stamp" th:classappend="${p.status()}" th:text="${@labels.status(p.status())}">стадия</span></td>
+        <td class="num" th:text="${p.chapters()}">0</td>
+        <td style="min-width:10rem"><div class="bar"><i th:style="'width:' + ${p.chapters() == 0 ? 0 : p.approved() * 100 / p.chapters()} + '%'"></i></div>
+          <span class="mono muted" th:text="${p.approved()} + ' из ' + ${p.chapters()}">0 из 0</span></td>
+      </tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="4" class="empty">Вам пока не назначили ни одного проекта.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

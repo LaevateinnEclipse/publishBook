@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Портфолио · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Кабинет художника</p><h1>Ваше <em>портфолио</em></h1>
+    <p class="lead">Редакторы смотрят портфолио, когда выбирают художника на проект. Добавляйте лучшие работы.</p></div>
+
+  <div class="gal">
+    <figure class="frame-img" th:each="it : ${items}">
+      <img th:src="@{/files/portfolio/{id}(id=${it.id()})}" th:alt="${it.name()}" loading="lazy">
+      <figcaption><b th:text="${it.name()}">Название</b><span class="mono muted" th:text="${it.style() + ' · ' + #temporals.format(it.added(), settings.dateFormat())}"></span>
+        <form class="inline" th:action="@{/artist/portfolio/{id}/delete(id=${it.id()})}" method="post" data-confirm="Удалить работу из портфолио?">
+          <button class="lnk" type="submit" title="Удалить">удалить</button></form></figcaption>
+    </figure>
+  </div>
+  <p class="empty" th:if="${items.isEmpty()}">Портфолио пока пусто — загрузите первую работу.</p>
+
+  <h2>Добавить работу</h2>
+  <form th:action="@{/artist/portfolio}" method="post" enctype="multipart/form-data">
+    <div class="grid2">
+      <label class="f"><span>Название</span><input type="text" name="name" required maxlength="60"></label>
+      <label class="f"><span>Стиль</span><select name="styleId"><option th:each="s : ${styles}" th:value="${s.id()}" th:text="${s.name()}"></option></select></label>
+    </div>
+    <label class="f"><span>Изображение (PNG, JPEG, GIF, WEBP — до 5 МБ)</span><input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required></label>
+    <button class="btn red" type="submit">Добавить</button>
+  </form>
+</main>
+</body>
+</html>

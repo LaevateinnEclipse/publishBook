@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Мои рукописи · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Кабинет автора</p><h1>Ваши <em>рукописи</em></h1>
+    <p class="lead">Загружайте тексты, следите за решением редактора и переписывайтесь с ним по каждой рукописи.</p></div>
+
+  <div class="slip warn" th:if="${pendingContracts > 0}" style="margin-bottom:1.6rem"><span class="tape"></span>
+    <b th:text="'Договоров ждёт вашей подписи: ' + ${pendingContracts}">1</b> — <a th:href="@{/author/contracts}">открыть договоры →</a></div>
+
+  <p class="actions"><a class="btn red" th:href="@{/author/manuscripts/new}">+ Загрузить рукопись</a></p>
+
+  <div class="ledger-wrap" style="margin-top:1.4rem">
+  <table class="ledger">
+    <thead><tr><th>Название</th><th>Жанр</th><th>Загружена</th><th>Статус</th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${items}" th:attr="data-href=@{/author/manuscripts/{id}(id=${m.id()})}">
+        <td><a class="t" th:href="@{/author/manuscripts/{id}(id=${m.id()})}" th:text="${m.title()}" style="text-decoration:none">Название</a></td>
+        <td th:text="${m.genre()}">жанр</td>
+        <td class="mono" th:text="${#temporals.format(m.addedAt(), settings.dateFormat())}">дата</td>
+        <td><span class="stamp" th:classappend="${m.status()}" th:text="${@labels.status(m.status())}">статус</span></td>
+      </tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="4" class="empty">Пока ни одной рукописи — самое время загрузить первую.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

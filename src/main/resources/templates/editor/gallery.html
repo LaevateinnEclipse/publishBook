@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Галерея работ · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Редактор проекта</p><h1>Галерея <em>работ художников</em></h1>
+    <p class="lead">Работы всех художников в одном месте — как сток. Отфильтруйте по стилю и откройте портфолио автора, чтобы назначить его на проект.</p></div>
+
+  <div class="chips">
+    <a class="chip" th:classappend="${style == null} ? 'on'" th:href="@{/editor/gallery(artist=${artist})}">все стили</a>
+    <a class="chip" th:each="s : ${styleCounts}" th:classappend="${style != null and style == s.id()} ? 'on'"
+       th:href="@{/editor/gallery(style=${s.id()}, artist=${artist})}" th:text="${s.name() + ' · ' + s.works()}">стиль</a>
+  </div>
+  <form method="get" th:action="@{/editor/gallery}" class="filters" style="grid-template-columns:1fr 1fr auto">
+    <label class="f"><span>Стиль</span><select name="style"><option value="">любой</option>
+      <option th:each="s : ${styleCounts}" th:value="${s.id()}" th:text="${s.name()}" th:selected="${style != null and style == s.id()}"></option></select></label>
+    <label class="f"><span>Художник</span><select name="artist"><option value="">любой</option>
+      <option th:each="a : ${artistList}" th:value="${a.id()}" th:text="${a.name()}" th:selected="${artist != null and artist == a.id()}"></option></select></label>
+    <button class="btn" type="submit">Применить</button>
+  </form>
+
+  <p class="mono muted" th:text="'Найдено работ: ' + ${pg.total()}">Найдено</p>
+  <div class="gal">
+    <figure class="frame-img" th:each="it : ${pg.items()}">
+      <a th:href="@{/editor/artists/{id}(id=${it.artistId()})}" title="Открыть портфолио художника">
+        <img th:src="@{/files/portfolio/{id}(id=${it.id()})}" th:alt="${it.name()}" loading="lazy"></a>
+      <figcaption><b th:text="${it.name()}">Название</b>
+        <span class="mono muted" th:text="${it.style() + ' · ' + it.artist()}"></span></figcaption>
+    </figure>
+  </div>
+  <p class="empty" th:if="${pg.items().isEmpty()}">По этим условиям работ нет.</p>
+  <div th:replace="~{fragments/pager :: pager(${pg})}"></div>
+</main>
+</body>
+</html>

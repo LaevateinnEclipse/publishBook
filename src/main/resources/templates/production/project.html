@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Проект в производстве · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="${p.genre() + ' · ' + p.author()}">жанр</p>
+    <h1 th:text="${p.title()}">Название</h1>
+    <p style="margin-top:1rem"><span class="stamp big" th:classappend="${p.status()}" th:text="${@labels.status(p.status())}">стадия</span></p>
+  </div>
+
+  <h2 style="margin-top:0">Макет</h2>
+  <p class="muted" th:if="${layout == null}">Макет не найден.</p>
+  <th:block th:if="${layout != null}">
+    <ul class="rows">
+      <li><span>Формат</span><b class="mono" th:text="${layout.format()}">A5</b></li>
+      <li><span>Объём</span><b class="mono" th:text="${layout.pages() + ' стр.'}">0</b></li>
+      <li><span>Блоков в макете</span><b class="mono" th:text="${blocks.size()}">0</b></li>
+    </ul>
+    <p class="actions" style="margin-top:1rem"><a class="btn red" th:href="@{/production/layouts/{id}/pdf(id=${layout.id()})}">Скачать макет (PDF)</a></p>
+    <div class="ledger-wrap" style="margin-top:1rem"><table class="ledger">
+      <thead><tr><th class="num">№</th><th>Текст</th><th>Иллюстрация</th><th>Заметка редактора</th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${blocks}"><td class="num" th:text="${b.position()}">1</td>
+          <td th:text="${b.chapterId() != null} ? ${b.ordinal() + '. ' + b.chapterName()} : '—'">текст</td>
+          <td th:text="${b.illustrationId() != null} ? '№ ' + ${b.illustrationId()} + ', ' + ${@labels.status(b.imagePosition())} : '—'">картинка</td>
+          <td th:text="${b.note() ?: ''}">заметка</td></tr>
+      </tbody>
+    </table></div>
+  </th:block>
+
+  <h2>Тиражи</h2>
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th>№</th><th>Типография</th><th>Материалы</th><th class="num">Экз.</th><th class="num">Стоимость</th><th>Статус</th><th>Действия</th></tr></thead>
+    <tbody>
+      <tr th:each="e : ${editions}">
+        <td class="num" th:text="${e.id()}">1</td><td th:text="${e.printing()}">типография</td><td th:text="${e.materials()}">материалы</td>
+        <td class="num" th:text="${e.copies()}">0</td><td class="num" th:text="${@fmt.money(e.price())} + ' ₽'">0</td>
+        <td><span class="stamp" th:classappend="${e.status()}" th:text="${@labels.status(e.status())}">статус</span></td>
+        <td><div class="actions">
+          <a class="btn sm ghost" th:href="@{/production/editions/{id}/order(id=${e.id()})}">Заказ</a>
+          <form th:if="${e.status() == 'planned'}" class="inline" th:action="@{/production/editions/{id}/start(id=${e.id()})}" method="post" data-confirm="Подтвердить начало производства?">
+            <input type="hidden" name="project" th:value="${p.id()}"><button class="btn sm" type="submit">Подтвердить запуск</button></form>
+          <form th:if="${e.status() == 'printing'}" class="inline" th:action="@{/production/editions/{id}/finish(id=${e.id()})}" method="post" data-confirm="Подтвердить, что тираж готов и качество проверено?">
+            <input type="hidden" name="project" th:value="${p.id()}">
+            <label class="mono"><input type="checkbox" name="quality" value="true" required> качество проверено</label>
+            <button class="btn sm red" type="submit">Завершить</button></form>
+        </div></td>
+      </tr>
+      <tr th:if="${editions.isEmpty()}"><td colspan="7" class="empty">Тиражей нет.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

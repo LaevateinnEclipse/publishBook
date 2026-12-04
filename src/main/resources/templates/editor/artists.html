@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Художники · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Редактор проекта</p><h1>Наши <em>художники</em></h1>
+    <p class="lead">Откройте портфолио, чтобы выбрать исполнителя на проект.</p></div>
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th>Художник</th><th class="num">Работ в портфолио</th></tr></thead>
+    <tbody>
+      <tr th:each="a : ${items}" th:attr="data-href=@{/editor/artists/{id}(id=${a.id()})}">
+        <td><a class="t" style="text-decoration:none" th:href="@{/editor/artists/{id}(id=${a.id()})}" th:text="${a.name()}">ФИО</a></td>
+        <td class="num" th:text="${a.works()}">0</td></tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="2" class="empty">Художников пока нет — они регистрируются сами на странице входа.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

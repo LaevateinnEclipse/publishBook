@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Проекты · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Редактор проекта</p><h1>Проекты <em>в работе</em></h1>
+    <p class="lead">Проект возникает, когда автор подписал договор. Здесь назначается литературный редактор.</p></div>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>№</th><th>Проект</th><th>Стадия</th><th>Литературный редактор</th><th>Изменён</th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${items}">
+        <td class="num" th:text="${p.id()}">1</td>
+        <td><a class="t" style="text-decoration:none" th:href="@{/editor/projects/{id}(id=${p.id()})}" th:text="${p.title()}">Название</a>
+          <div class="mono muted" th:text="${p.author()}">автор</div></td>
+        <td><span class="stamp" th:classappend="${p.status()}" th:text="${@labels.status(p.status())}">стадия</span></td>
+        <td>
+          <span th:if="${p.litEditor() != null}" th:text="${p.litEditor()}">ФИО</span>
+          <form th:if="${p.status() == 'editing'}" class="inline actions" th:action="@{/editor/projects/{id}/assign(id=${p.id()})}" method="post">
+            <select name="litEditorId" style="width:14rem" required>
+              <option value="" disabled th:selected="${p.litEditorId() == null}">— выбрать —</option>
+              <option th:each="u : ${litEditors}" th:value="${u.id()}" th:text="${u.fullName()}" th:selected="${p.litEditorId() != null and p.litEditorId() == u.id()}"></option>
+            </select>
+            <button class="btn sm" type="submit">Назначить</button>
+          </form>
+        </td>
+        <td class="mono" th:text="${#temporals.format(p.changed(), settings.dateFormat())}">дата</td>
+      </tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="5" class="empty">Проектов пока нет — они появятся после подписания договоров авторами.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

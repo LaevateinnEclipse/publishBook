@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Типографии и цены · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Менеджер производства</p><h1>Типографии и <em>цены</em></h1>
+    <p class="lead">Сколько типография берёт за печать одного экземпляра книги такого формата. Стоимость тиража = цена за экземпляр × число экземпляров.</p></div>
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th>Типография</th><th>Формат</th><th class="num">₽ за экземпляр</th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${prices}"><td><span th:text="${r.house()}">название</span><div class="mono muted" th:text="${r.email()}"></div></td>
+        <td th:text="${r.format()}">A5</td><td class="num" th:text="${@fmt.money(r.pricePerCopy())}">0</td></tr>
+      <tr th:if="${prices.isEmpty()}"><td colspan="3" class="empty">Прайс пуст.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

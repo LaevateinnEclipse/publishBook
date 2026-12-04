@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Тираж · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="'Тираж · ' + ${p.author()}">автор</p>
+    <h1 th:text="${p.title()}">Название</h1>
+    <p style="margin-top:1rem"><a class="mono" th:href="@{/editor/projects/{id}(id=${p.id()})}">← к проекту</a></p>
+  </div>
+
+  <p class="empty" th:if="${layout == null or layout.status() != 'approved'}">Тираж можно планировать после утверждения макета.
+    <a th:href="@{/editor/projects/{id}/layout(id=${p.id()})}">Перейти к макету →</a></p>
+
+  <th:block th:if="${layout != null and layout.status() == 'approved'}">
+    <p class="lead">Формат книги: <b th:text="${layout.format()}">A5</b>. Выберите типографию, материалы и число экземпляров — итог считается как цена печати одного экземпляра этого формата × тираж.</p>
+
+    <form method="get" th:action="@{/editor/projects/{id}/edition(id=${p.id()})}" class="filters" style="grid-template-columns:2fr 1fr auto">
+      <label class="f"><span>Типография</span><select name="printing">
+        <option th:each="h : ${prices}" th:value="${h.printingId()}" th:selected="${selPrinting != null and selPrinting == h.printingId()}"
+                th:text="${h.name() + ' — ' + @fmt.money(h.pricePerCopy()) + ' ₽ за экз.'}"></option></select></label>
+      <label class="f"><span>Экземпляров</span><input type="number" name="copies" min="1" th:value="${selCopies}" required></label>
+      <button class="btn" type="submit">Рассчитать</button>
+    </form>
+    <p class="muted" th:if="${prices.isEmpty()}">Ни одна типография в прайсе не печатает этот формат.</p>
+
+    <form th:if="${cost != null}" th:action="@{/editor/projects/{id}/edition(id=${p.id()})}" method="post" class="slip" style="margin:1rem 0">
+      <div class="l">Итого за тираж</div>
+      <div class="n" th:text="${@fmt.money(cost)} + ' ₽'">0</div>
+      <input type="hidden" name="layoutId" th:value="${layout.id()}"><input type="hidden" name="printing" th:value="${selPrinting}"><input type="hidden" name="copies" th:value="${selCopies}">
+      <fieldset style="border:1px solid var(--ink);padding:.7rem 1rem;margin:.8rem 0">
+        <legend class="mono">Материалы</legend>
+        <label style="display:block" th:each="mt : ${materials}"><input type="checkbox" name="material" th:value="${mt.id()}"> <span th:text="${mt.name()}">материал</span></label>
+      </fieldset>
+      <button class="btn red" type="submit">Запланировать тираж</button>
+    </form>
+
+    <h3>Запланированные и идущие тиражи</h3>
+    <div class="ledger-wrap"><table class="ledger">
+      <thead><tr><th>№</th><th>Типография</th><th>Материалы</th><th class="num">Экз.</th><th class="num">Стоимость</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="e : ${editions}">
+          <td class="num" th:text="${e.id()}">1</td><td th:text="${e.printing()}">типография</td><td th:text="${e.materials()}">материалы</td>
+          <td class="num" th:text="${e.copies()}">0</td><td class="num" th:text="${@fmt.money(e.price())} + ' ₽'">0</td>
+          <td><span class="stamp" th:classappend="${e.status()}" th:text="${@labels.status(e.status())}">статус</span></td>
+          <td><form th:if="${e.status() == 'planned'}" class="inline" th:action="@{/editor/projects/{id}/edition/{eid}/delete(id=${p.id()}, eid=${e.id()})}" method="post" data-confirm="Удалить тираж?">
+            <button class="lnk" type="submit">удалить</button></form></td>
+        </tr>
+        <tr th:if="${editions.isEmpty()}"><td colspan="7" class="empty">Тиражей пока нет.</td></tr>
+      </tbody>
+    </table></div>
+  </th:block>
+</main>
+</body>
+</html>

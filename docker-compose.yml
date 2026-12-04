@@ -1,0 +1,28 @@
+# Только БД:           docker compose up -d db
+# БД + приложение:     docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ghost
+      POSTGRES_USER: ghost
+      POSTGRES_PASSWORD: ghost
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ghost -d ghost"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DB_HOST: db
+      GHOST_MASTER_KEY: ${GHOST_MASTER_KEY:-change-me-to-a-long-random-string-32+}
+    ports: ["8080:8080"]
+    volumes: ["uploads:/app/uploads", "backups:/app/backups"]
+volumes:
+  pgdata:
+  uploads:
+  backups:

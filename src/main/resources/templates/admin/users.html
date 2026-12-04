@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Пользователи · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Управление доступом</p><h1>Пользователи и <em>роли</em></h1>
+    <p class="lead">Администратор управляет ролями и блокировкой, но персональные данные ему недоступны: в базе они лежат зашифрованными, и панель показывает их ровно в таком виде. Новых сотрудников регистрирует бухгалтер.</p></div>
+
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>№</th><th>Фамилия</th><th>Имя</th><th>Почта</th><th>Роль</th><th>Доступ</th></tr></thead>
+    <tbody>
+      <tr th:each="u : ${list}">
+        <td class="num" th:text="${u.id()}">1</td>
+        <td><code class="cipher" th:text="${u.surnameEnc()}">A1:…</code></td>
+        <td><code class="cipher" th:text="${u.nameEnc()}">A1:…</code></td>
+        <td><code class="cipher" th:text="${u.emailEnc()}">A1:…</code></td>
+        <td>
+          <form class="inline" th:action="@{/admin/users/{id}/role(id=${u.id()})}" method="post" th:if="${u.id() != me.id}">
+            <select name="role" data-autosubmit aria-label="Роль">
+              <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.title}" th:selected="${r.name() == u.roleCode()}"></option>
+            </select>
+          </form>
+          <span th:if="${u.id() == me.id}" th:text="${u.roleName()} + ' (вы)'"></span>
+        </td>
+        <td>
+          <form class="inline" th:action="@{/admin/users/{id}/toggle(id=${u.id()})}" method="post" th:if="${u.id() != me.id}"
+                th:data-confirm="${u.active()} ? 'Заблокировать пользователя?'">
+            <input type="hidden" name="active" th:value="${!u.active()}">
+            <button class="btn sm" type="submit" th:text="${u.active()} ? 'Заблокировать' : 'Разблокировать'">…</button>
+          </form>
+          <span class="stamp active" th:if="${u.id() == me.id}">вы</span>
+          <span class="stamp rejected" th:if="${!u.active()}">заблокирован</span>
+        </td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p class="muted mono" style="margin-top:1rem">ФИО и почта расшифровываются только на стороне приложения и только для тех ролей, которым это нужно по работе.</p>
+</main>
+</body>
+</html>

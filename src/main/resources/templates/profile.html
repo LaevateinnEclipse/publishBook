@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Профиль · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Личный раздел</p><h1>Профиль и <em>настройки</em></h1>
+    <p class="lead">Персональные данные хранятся в базе в зашифрованном виде; настройки привязаны к аккаунту и работают на любом устройстве.</p></div>
+  <div class="two">
+    <section>
+      <h3>Личная информация</h3>
+      <form th:action="@{/profile}" method="post" data-save>
+        <div class="grid2">
+          <label class="f"><span>Фамилия</span><input type="text" name="surname" th:value="${profile.surname()}" required maxlength="25"></label>
+          <label class="f"><span>Имя</span><input type="text" name="name" th:value="${profile.name()}" required maxlength="25"></label>
+        </div>
+        <label class="f"><span>Отчество</span><input type="text" name="middleName" th:value="${profile.middleName()}" maxlength="25"></label>
+        <label class="f"><span>Телефон</span><input type="text" name="phone" th:value="${profile.phone()}" maxlength="18" placeholder="+7 900 000-00-00"></label>
+        <label class="f"><span>Электронная почта</span><input type="email" name="email" th:value="${profile.email()}" required></label>
+        <button class="btn red" type="submit">Сохранить</button>
+      </form>
+      <h3>Смена пароля</h3>
+      <form th:action="@{/profile/password}" method="post">
+        <label class="f"><span>Текущий пароль</span><input type="password" name="current" required autocomplete="current-password"></label>
+        <label class="f"><span>Новый пароль (от 8 знаков, буква и цифра)</span><input type="password" name="next" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn" type="submit">Изменить пароль</button>
+      </form>
+    </section>
+<!--    <section>-->
+<!--      <h3>Настройки интерфейса</h3>-->
+<!--      <form th:action="@{/profile/settings}" method="post">-->
+<!--        <label class="f"><span>Тема</span>-->
+<!--          <select name="theme"><option value="light" th:selected="${settings.theme() == 'light'}">Светлая — бумага</option>-->
+<!--            <option value="dark" th:selected="${settings.theme() == 'dark'}">Тёмная — ночная типография</option></select></label>-->
+<!--        <label class="f"><span>Язык</span>-->
+<!--          <select name="language"><option value="RU" th:selected="${settings.language() == 'RU'}">Русский</option>-->
+<!--            <option value="EN" th:selected="${settings.language() == 'EN'}">English</option></select></label>-->
+<!--        <label class="f"><span>Формат даты</span>-->
+<!--          <select name="dateFormat">-->
+<!--            <option th:each="f : ${ {'dd.MM.yyyy','yyyy-MM-dd','MM/dd/yyyy','d MMMM yyyy'} }" th:value="${f}" th:text="${f}" th:selected="${settings.dateFormat() == f}"></option>-->
+<!--          </select></label>-->
+<!--        <label class="f"><span>Валюта</span>-->
+<!--          <select name="currency"><option th:each="c : ${ {'RUB','USD','EUR'} }" th:value="${c}" th:text="${c}" th:selected="${settings.currency() == c}"></option></select></label>-->
+<!--        <label class="f"><span>Строк на странице реестра</span><input type="number" name="pageSize" min="5" max="100" th:value="${settings.pageSize()}"></label>-->
+<!--        <button class="btn red" type="submit">Сохранить настройки</button>-->
+<!--      </form>-->
+<!--      <p class="muted mono" style="margin-top:1rem">Язык интерфейса сохраняется в профиле; перевод страниц на EN — в планах.</p>-->
+<!--    </section>-->
+  </div>
+</main>
+</body>
+</html>

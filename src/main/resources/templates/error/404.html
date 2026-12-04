@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Не найдено · ghost</title></head>
+<body>
+<main>
+  <p class="kicker">Ошибка 404</p>
+  <h1>Здесь только <em>чистый лист</em></h1>
+  <p class="lead">Такой страницы или записи нет — либо она вам недоступна.</p>
+  <p style="margin-top:1.6rem"><a class="btn" th:href="@{/}">На главную</a></p>
+</main>
+</body>
+</html>

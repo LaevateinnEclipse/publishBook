@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Администратор · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Администратор БД</p><h1>Пульт <em>наборщика</em></h1>
+    <p class="lead">Состояние базы, аварийные операции и действия пользователей — одним взглядом.</p></div>
+
+  <div class="slips">
+    <div class="slip"><div class="n" th:text="${d.users()}">0</div><div class="l">пользователей</div></div>
+    <div class="slip"><div class="n" th:text="${d.manuscripts()}">0</div><div class="l">рукописей</div></div>
+    <div class="slip"><div class="n" th:text="${d.contracts()}">0</div><div class="l">договоров</div></div>
+    <div class="slip"><div class="n" th:text="${d.projects()}">0</div><div class="l">проектов в работе</div></div>
+    <div class="slip"><div class="n" th:text="${d.dbSize()}">0</div><div class="l">размер базы</div></div>
+    <div class="slip"><div class="n" th:text="${d.connections()}">0</div><div class="l">подключений к БД</div></div>
+  </div>
+
+  <h2>За последние 24 часа</h2>
+  <div class="slips">
+    <div class="slip" th:classappend="${d.failed24() > 0} ? 'warn'"><span class="tape"></span><div class="n" th:text="${d.failed24()}">0</div><div class="l">неудачных входов</div></div>
+    <div class="slip" th:classappend="${d.denied24() > 0} ? 'warn'"><span class="tape"></span><div class="n" th:text="${d.denied24()}">0</div><div class="l">отказов в доступе</div></div>
+    <div class="slip" th:classappend="${d.errors24() > 0} ? 'warn'"><span class="tape"></span><div class="n" th:text="${d.errors24()}">0</div><div class="l">аварийных операций</div></div>
+  </div>
+
+  <div class="two">
+    <section>
+      <h3>Последние события</h3>
+      <div class="ledger-wrap">
+      <table class="ledger">
+        <thead><tr><th>Время</th><th>Уровень</th><th>Событие</th></tr></thead>
+        <tbody>
+          <tr th:each="e : ${d.recent()}">
+            <td class="mono" th:text="${#temporals.format(e.at(), 'dd.MM HH:mm:ss')}">время</td>
+            <td><span class="stamp" th:classappend="${e.level()}" th:text="${@labels.status(e.level())}">инфо</span></td>
+            <td><span th:text="${e.message()}">сообщение</span><div class="mono muted" th:text="${e.source() + (e.actor() != null ? ' · ' + e.actor() : '')}"></div></td>
+          </tr>
+          <tr th:if="${d.recent().isEmpty()}"><td colspan="3" class="empty">Событий пока нет</td></tr>
+        </tbody>
+      </table></div>
+      <p><a class="mono" th:href="@{/admin/audit}">Весь журнал →</a></p>
+    </section>
+    <section>
+      <h3>Пользователи по ролям</h3>
+      <ul class="rows"><li th:each="r : ${d.byRole()}"><span th:text="${r.key}">роль</span><b class="mono" th:text="${r.value}">0</b></li></ul>
+      <h3>Рукописи по статусам</h3>
+      <ul class="rows"><li th:each="r : ${d.byStatus()}"><span class="stamp" th:classappend="${r.key}" th:text="${@labels.status(r.key)}">статус</span><b class="mono" th:text="${r.value}">0</b></li></ul>
+      <h3>Шифрование ПД</h3>
+      <p>Активный алгоритм: <b th:text="${d.algo()}">AES</b> · <a th:href="@{/admin/security}">изменить</a></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Редактура · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="${p.genre() + ' · ' + p.author()}">жанр</p>
+    <h1 th:text="${p.title()}">Название</h1>
+    <p style="margin-top:1rem"><span class="stamp big" th:classappend="${p.status()}" th:text="${@labels.status(p.status())}">стадия</span></p>
+  </div>
+
+  <h2 style="margin-top:0">Текст рукописи</h2>
+  <p class="muted" th:if="${p.status() == 'editing'}">Каждое сохранение откладывает предыдущую версию в историю — её нельзя удалить. <kbd>Ctrl</kbd>+<kbd>S</kbd> — сохранить.</p>
+  <form th:if="${p.status() == 'editing'}" th:action="@{/literary/projects/{id}/text(id=${p.id()})}" method="post" data-save>
+    <textarea name="text" rows="18" class="big-area" required minlength="100" th:text="${text}"></textarea>
+    <p class="actions" style="margin-top:.8rem"><button class="btn red" type="submit">Сохранить правки</button></p>
+  </form>
+  <div class="manuscript" th:if="${p.status() != 'editing'}" th:text="${text}">текст</div>
+  <p class="muted" th:if="${p.status() != 'editing'}">Проект передан в производство — текст закрыт для правок.</p>
+
+  <h2 id="chapters">Главы</h2>
+  <div class="actions" th:if="${p.status() == 'editing' and chapters.isEmpty()}">
+    <form th:action="@{/literary/projects/{id}/split(id=${p.id()})}" method="post"><button class="btn" type="submit">Разбить автоматически по заголовкам</button></form>
+    <span class="muted">ищутся строки «Глава …» и «# …»; если их нет — вся рукопись станет одной главой</span>
+  </div>
+  <p class="empty" th:if="${chapters.isEmpty()}" style="margin-top:1rem">Глав пока нет.</p>
+
+  <article class="slip" th:each="c : ${chapters}" style="margin:1.2rem 0">
+    <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+      <div class="l" th:text="'Глава ' + ${c.ordinal()}">Глава</div>
+      <span class="stamp" th:classappend="${c.status() == 'approved'} ? 'approved' : 'pending'" th:text="${c.status() == 'approved'} ? 'согласована' : 'ждёт согласования'">статус</span>
+    </div>
+    <form th:if="${c.status() == 'draft' and p.status() == 'editing'}" th:action="@{/literary/projects/{id}/chapters/{cid}(id=${p.id()}, cid=${c.id()})}" method="post">
+      <label class="f"><span>Название</span><input type="text" name="name" th:value="${c.name()}" required maxlength="120"></label>
+      <label class="f"><span>Текст</span><textarea name="text" rows="7" required th:text="${c.text()}"></textarea></label>
+      <div class="actions"><button class="btn sm" type="submit">Сохранить главу</button></div>
+    </form>
+    <form th:if="${c.status() == 'draft' and p.status() == 'editing'}" th:action="@{/literary/projects/{id}/chapters/{cid}/delete(id=${p.id()}, cid=${c.id()})}" method="post" data-confirm="Удалить главу?" style="margin-top:.5rem">
+      <button class="btn sm ghost" type="submit">Удалить</button></form>
+    <div th:if="${c.status() == 'approved' or p.status() != 'editing'}">
+      <div class="n" style="font-size:1.8rem" th:text="${c.name()}">Название</div>
+      <div class="manuscript" style="max-height:12rem" th:text="${c.text()}">текст</div>
+    </div>
+  </article>
+
+  <form th:if="${p.status() == 'editing'}" th:action="@{/literary/projects/{id}/chapters(id=${p.id()})}" method="post" class="slip" style="margin-top:1.6rem">
+    <h3 style="margin-top:0">Добавить главу вручную</h3>
+    <label class="f"><span>Название</span><input type="text" name="name" required maxlength="120"></label>
+    <label class="f"><span>Текст</span><textarea name="text" rows="5" required></textarea></label>
+    <button class="btn" type="submit">Добавить</button>
+  </form>
+
+  <h2>История версий рукописи</h2>
+  <p class="muted" th:if="${history.isEmpty()}">Правок пока не было.</p>
+  <details class="slip" th:each="v : ${history}" style="margin:.6rem 0">
+    <summary class="mono" th:text="${#temporals.format(v.at(), 'dd.MM.yyyy HH:mm')} + ' · ' + ${v.by()} + ' · ' + ${v.chars()} + ' знаков'">версия</summary>
+    <div class="manuscript" style="max-height:10rem;font-size:.95rem" th:text="${v.excerpt()} + (${v.chars() > 500} ? '…' : '')">текст</div>
+  </details>
+</main>
+</body>
+</html>

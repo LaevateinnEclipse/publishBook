@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Тиражи · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Менеджер производства</p><h1><em>Тиражи</em> и печать</h1>
+    <p class="lead">Скачайте макет, подтвердите начало производства, а когда тираж напечатан и проверен — подтвердите завершение.</p></div>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>№</th><th>Книга</th><th>Типография</th><th class="num">Экз.</th><th class="num">Стоимость</th><th>Статус</th><th>Действия</th></tr></thead>
+    <tbody>
+      <tr th:each="e : ${items}">
+        <td class="num" th:text="${e.id()}">1</td>
+        <td><a class="t" style="text-decoration:none" th:href="@{/production/projects/{id}(id=${e.projectId()})}" th:text="${e.title()}">Книга</a>
+          <div class="mono muted" th:text="${e.format() + ' · ' + e.pages() + ' стр.'}"></div>
+          <div class="mono muted" th:text="${e.materials()}"></div></td>
+        <td th:text="${e.printing()}">типография</td>
+        <td class="num" th:text="${e.copies()}">0</td>
+        <td class="num" th:text="${@fmt.money(e.price())} + ' ₽'">0</td>
+        <td><span class="stamp" th:classappend="${e.status()}" th:text="${@labels.status(e.status())}">статус</span>
+          <div class="mono muted" th:if="${e.launch() != null}" th:text="'запуск ' + ${#temporals.format(e.launch(), settings.dateFormat())}"></div>
+          <div class="mono muted" th:if="${e.end() != null}" th:text="'готов ' + ${#temporals.format(e.end(), settings.dateFormat())}"></div></td>
+        <td><div class="actions">
+          <a class="btn sm ghost" th:href="@{/production/layouts/{id}/pdf(id=${e.layoutId()})}">Макет PDF</a>
+          <a class="btn sm ghost" th:href="@{/production/editions/{id}/order(id=${e.id()})}">Заказ</a>
+          <form th:if="${e.status() == 'planned'}" class="inline" th:action="@{/production/editions/{id}/start(id=${e.id()})}" method="post" data-confirm="Подтвердить начало производства?">
+            <button class="btn sm" type="submit">Подтвердить запуск</button></form>
+          <form th:if="${e.status() == 'printing'}" class="inline" th:action="@{/production/editions/{id}/finish(id=${e.id()})}" method="post" data-confirm="Подтвердить, что тираж готов и качество проверено?">
+            <label class="mono"><input type="checkbox" name="quality" value="true" required> качество проверено</label>
+            <button class="btn sm red" type="submit">Завершить</button></form>
+        </div></td>
+      </tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="7" class="empty">Тиражей пока нет.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

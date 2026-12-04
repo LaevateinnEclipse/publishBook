@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Производство · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Менеджер производства</p><h1>Проекты <em>к печати</em></h1>
+    <p class="lead">Редактор передаёт проект с готовым макетом и запланированным тиражом. Ваши действия: скачать макет, подтвердить начало производства, подтвердить завершение и проверку качества.</p></div>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>Проект</th><th>Стадия</th><th class="num">Тиражей</th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${items}" th:attr="data-href=@{/production/projects/{id}(id=${p.projectId()})}">
+        <td><a class="t" style="text-decoration:none" th:href="@{/production/projects/{id}(id=${p.projectId()})}" th:text="${p.title()}">Название</a>
+          <div class="mono muted" th:text="${p.author()}">автор</div></td>
+        <td><span class="stamp" th:classappend="${p.status()}" th:text="${@labels.status(p.status())}">стадия</span></td>
+        <td class="num" th:text="${p.editions()}">0</td>
+      </tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="3" class="empty">Проектов, переданных в производство, пока нет.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

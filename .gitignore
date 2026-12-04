@@ -1,0 +1,6 @@
+target/
+uploads/
+backups/
+.idea/
+*.iml
+.env

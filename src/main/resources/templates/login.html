@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Вход · ghost</title></head>
+<body>
+<main class="login">
+  <svg class="ghostmark" viewBox="0 0 40 48" aria-hidden="true"><path d="M5 45V17C5 8 11.5 2.5 20 2.5S35 8 35 17v28l-4.7-4.2-4.8 4.2-4.5-4.2-4.5 4.2-4.8-4.2z" fill="currentColor"/></svg>
+  <section>
+    <p class="kicker">Издательская система</p>
+    <h1 class="big">gh<em>o</em>st</h1>
+<!--    <p class="tag">Рукопись → договор → редактура → макет → тираж</p>-->
+<!--    <p class="lead">От первой строки, присланной автором, до готовой книги на прилавке — в одном журнале, где ничто не пропадает бесследно.</p>-->
+  </section>
+  <section class="pass">
+    <div class="flash err" th:if="${param.error}">Неверная почта или пароль, либо учётная запись заблокирована</div>
+    <div class="flash ok" th:if="${param.logout}">Вы вышли из системы</div>
+    <form th:action="@{/login}" method="post">
+      <label class="f"><span>Электронная почта</span><input type="email" name="username" required autofocus autocomplete="username"></label>
+      <label class="f"><span>Пароль</span><input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn red" type="submit">Войти</button>
+    </form>
+    <p class="muted" style="margin-top:1rem">Впервые у нас? <a th:href="@{/register}">Зарегистрироваться как автор или художник</a></p>
+    <div class="demo" th:if="${demo}">
+<!--      <b>Демо-доступ</b> · пароль для всех: <b th:text="${demoPassword}">пароль</b><br>-->
+<!--      admin · author · artist · editor · literary · production · analyst · accountant <b>@ghost.pub</b>-->
+    </div>
+  </section>
+</main>
+</body>
+</html>

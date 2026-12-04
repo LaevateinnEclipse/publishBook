@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Договоры · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Правовая часть</p><h1>Ваши <em>договоры</em></h1>
+    <p class="lead">После подписания условия менять нельзя, а рукопись автоматически становится проектом издательства.</p></div>
+  <div class="slips" style="grid-template-columns:1fr">
+    <article class="slip" th:each="c : ${items}">
+      <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+        <div><div class="l" th:text="'Договор № ' + ${c.number()}">№</div>
+          <div class="n" style="font-size:2rem" th:text="${c.title()}">Название</div></div>
+        <div><span class="stamp big" th:classappend="${c.status()}" th:text="${@labels.status(c.status())}">статус</span></div>
+      </div>
+      <ul class="rows" style="margin-top:.8rem">
+        <li><span>Вознаграждение</span><b class="mono" th:text="${#numbers.formatDecimal(c.price(), 1, 'WHITESPACE', 2, 'COMMA')} + ' ₽'">0</b></li>
+        <li><span>Выплачено</span><b class="mono" th:text="${@fmt.money(paid.get(c.id()))} + ' ₽'">0</b></li>
+        <li><span>Подписан</span><b class="mono" th:text="${c.signed() != null ? #temporals.format(c.signed(), settings.dateFormat()) : '—'}">—</b></li>
+        <li><span>Действует до</span><b class="mono" th:text="${c.end() != null ? #temporals.format(c.end(), settings.dateFormat()) : '—'}">—</b></li>
+      </ul>
+      <p th:text="${c.conditions()}">условия</p>
+      <p class="actions"><a class="btn ghost sm" th:href="@{/contracts/{id}/pdf(id=${c.id()})}">Скачать PDF</a></p>
+      <form th:if="${c.status() == 'pending'}" th:action="@{/author/contracts/{id}/sign(id=${c.id()})}" method="post"
+            data-confirm="Подписать договор? После подписания условия изменить нельзя.">
+        <button class="btn red" type="submit">Подписать договор</button></form>
+    </article>
+    <h2 th:if="${!payments.isEmpty()}">Полученные выплаты</h2>
+    <div class="ledger-wrap" th:if="${!payments.isEmpty()}"><table class="ledger">
+      <thead><tr><th>Дата</th><th>Договор</th><th class="num">Сумма, ₽</th></tr></thead>
+      <tbody><tr th:each="p : ${payments}"><td class="mono" th:text="${#temporals.format(p.at(), settings.dateFormat())}">дата</td>
+        <td th:text="${p.contract()}">№</td><td class="num" th:text="${#numbers.formatDecimal(p.amount(), 1, 'WHITESPACE', 2, 'COMMA')}">0</td></tr></tbody>
+    </table></div>
+    <p class="empty" th:if="${items.isEmpty()}">Договоров пока нет. Они появятся после принятия рукописи редактором.</p>
+  </div>
+</main>
+</body>
+</html>

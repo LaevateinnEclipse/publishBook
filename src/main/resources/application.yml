@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: ghost-publishing
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ghost}
+    username: ${DB_USER:ghost}
+    password: ${DB_PASSWORD:ghost}
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  thymeleaf:
+    cache: false          # в проде поставить true
+  web:
+    locale: ru
+    locale-resolver: fixed
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: strict
+        # secure: true    # включить при работе по HTTPS
+  error:
+    include-message: never
+    include-stacktrace: never
+
+ghost:
+  # Мастер-ключ: из него выводятся ключи шифрования (AES-GCM / ChaCha20) и ключ «слепого индекса» почты.
+  # В реальной эксплуатации задаётся ТОЛЬКО через переменную окружения и не хранится в репозитории.
+  master-key: ${GHOST_MASTER_KEY:dev-only-master-key-change-me-0123456789}
+  uploads-dir: ${GHOST_UPLOADS:./uploads}
+  backup-dir: ${GHOST_BACKUPS:./backups}
+  pg-bin: ${GHOST_PG_BIN:}          # папка с pg_dump/pg_restore; пусто = искать в PATH
+  db-host: ${DB_HOST:localhost}
+  db-port: ${DB_PORT:5432}
+  db-name: ${DB_NAME:ghost}
+  db-user: ${DB_USER:ghost}
+  db-password: ${DB_PASSWORD:ghost}
+  backup-keep-days: 14
+  demo-data: true                   # создать демо-пользователей и записи при пустой БД
+  demo-password: Ghost#2026
+  # Стартовый администратор БД: создаётся, только если в системе нет ни одного администратора.
+  # Остальных пользователей регистрирует бухгалтер.
+  admin-email: admin@ghost.pub
+  admin-password: ${GHOST_ADMIN_PASSWORD:Ghost#2026}

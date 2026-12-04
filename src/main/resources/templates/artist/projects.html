@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Мои проекты · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Кабинет художника</p><h1>Задания и <em>иллюстрации</em></h1>
+    <p class="lead">Загружайте обложку и внутренние иллюстрации. Пока редактор не согласовал работу, файл можно заменить — прежняя версия останется в истории.</p></div>
+
+  <p class="empty" th:if="${tasks.isEmpty()}">Вас пока не назначили ни на один проект.</p>
+
+  <section th:each="t : ${tasks}" style="margin-bottom:2.6rem">
+    <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:baseline">
+      <h2 style="margin:0" th:text="${t.title()}">Проект</h2>
+      <span class="stamp" th:classappend="${t.status()}" th:text="${@labels.status(t.status())}">статус</span>
+    </div>
+    <p class="mono muted" th:text="'автор: ' + ${t.author()}"></p>
+
+    <div class="gal" th:with="list=${ills.get(t.projectId())}">
+      <figure class="frame-img" th:each="i : ${list}">
+        <img th:src="@{/files/illustration/{id}(id=${i.id()})}" alt="Иллюстрация" loading="lazy">
+        <figcaption>
+          <b th:text="${@labels.status(i.purpose())}">обложка</b>
+          <span class="stamp" th:classappend="${i.status()}" th:text="${@labels.status(i.status())}">статус</span>
+          <span class="mono muted" th:if="${i.versions() > 0}" th:text="'версий: ' + ${i.versions() + 1}"></span>
+        </figcaption>
+        <form th:if="${i.status() != 'approved'}" th:action="@{/artist/illustrations/{id}/replace(id=${i.id()})}" method="post" enctype="multipart/form-data" style="margin-top:2.6rem">
+          <input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required>
+          <button class="btn sm" type="submit">Заменить файл</button>
+        </form>
+      </figure>
+    </div>
+
+    <form th:if="${t.status() == 'editing'}" th:action="@{/artist/projects/{id}/illustrations(id=${t.projectId()})}" method="post" enctype="multipart/form-data" class="slip">
+      <div class="grid2">
+        <label class="f"><span>Назначение</span><select name="purpose"><option value="cover">обложка</option><option value="inner">внутренняя иллюстрация</option></select></label>
+        <label class="f"><span>Файл</span><input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required></label>
+      </div>
+      <button class="btn red" type="submit">Загрузить иллюстрацию</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

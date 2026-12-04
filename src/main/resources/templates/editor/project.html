@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Проект · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="${p.genre() + ' · ' + p.author()}">жанр</p>
+    <h1 th:text="${p.title()}">Название</h1>
+    <p style="margin-top:1rem"><span class="stamp big" th:classappend="${p.status()}" th:text="${@labels.status(p.status())}">стадия</span>
+      <a class="mono" style="margin-left:1rem" th:href="@{/editor/manuscripts/{id}(id=${p.manuscriptId()})}">карточка рукописи →</a></p>
+  </div>
+
+  <h2 style="margin-top:0">Команда проекта</h2>
+  <div class="two">
+    <section>
+      <h3 style="margin-top:0">Литературный редактор</h3>
+      <p th:if="${p.litEditor() != null}"><b th:text="${p.litEditor()}">ФИО</b></p>
+      <p class="muted" th:if="${p.litEditor() == null}">Ещё не назначен.</p>
+      <form th:if="${p.status() == 'editing'}" th:action="@{/editor/projects/{id}/assign(id=${p.id()})}" method="post" class="actions">
+        <select name="litEditorId" style="max-width:16rem" required>
+          <option value="" disabled selected>— выбрать —</option>
+          <option th:each="u : ${litEditors}" th:value="${u.id()}" th:text="${u.fullName()}"></option></select>
+        <button class="btn sm" type="submit">Назначить</button>
+      </form>
+    </section>
+    <section>
+      <h3 style="margin-top:0">Художники</h3>
+      <ul class="rows"><li th:each="a : ${artistsOnProject}"><span th:text="${a.name()}">ФИО</span><a class="mono" th:href="@{/editor/artists/{id}(id=${a.id()})}">портфолио</a></li></ul>
+      <p class="muted" th:if="${artistsOnProject.isEmpty()}">Художник не назначен.</p>
+      <form th:if="${p.status() == 'editing'}" th:action="@{/editor/projects/{id}/artists(id=${p.id()})}" method="post" class="actions">
+        <select name="artistId" style="max-width:16rem" required>
+          <option value="" disabled selected>— выбрать —</option>
+          <option th:each="a : ${allArtists}" th:value="${a.id()}" th:text="${a.name() + ' · работ: ' + a.works()}"></option></select>
+        <button class="btn sm" type="submit">Назначить</button>
+      </form>
+    </section>
+  </div>
+
+  <h3>Договоры с художниками</h3>
+  <ul class="rows">
+    <li th:each="c : ${artistContracts}"><span><b th:text="${c.number()}">№</b> · <span th:text="${c.party()}">ФИО</span> · <span class="mono" th:text="${#numbers.formatDecimal(c.price(), 1, 'WHITESPACE', 2, 'COMMA')} + ' ₽'">0</span></span>
+      <span class="stamp" th:classappend="${c.status()}" th:text="${@labels.status(c.status())}">статус</span></li>
+  </ul>
+  <form th:if="${p.status() == 'editing' and !artistsOnProject.isEmpty()}" th:action="@{/editor/projects/{id}/artist-contract(id=${p.id()})}" method="post" class="slip" style="margin-top:1rem">
+    <div class="grid3">
+      <label class="f"><span>Художник</span><select name="artistId"><option th:each="a : ${artistsOnProject}" th:value="${a.id()}" th:text="${a.name()}"></option></select></label>
+      <label class="f"><span>Вознаграждение, ₽</span><input type="number" name="price" min="1" step="0.01" required></label>
+      <label class="f"><span>Действует до</span><input type="date" name="end"></label>
+    </div>
+    <label class="f"><span>Условия</span><textarea name="conditions" rows="3" maxlength="4000" style="min-height:5rem" required></textarea></label>
+    <button class="btn" type="submit">Оформить договор с художником</button>
+  </form>
+
+  <h2 id="chapters">Работа литературного редактора</h2>
+  <div class="actions" th:if="${p.status() == 'editing' and !chapters.isEmpty()}">
+    <form th:action="@{/editor/projects/{id}/chapters/approve-all(id=${p.id()})}" method="post" data-confirm="Согласовать все главы? Согласованные главы изменять нельзя.">
+      <button class="btn red" type="submit">Согласовать все главы</button></form>
+  </div>
+  <div class="ledger-wrap" style="margin-top:1rem"><table class="ledger">
+    <thead><tr><th class="num">№</th><th>Глава</th><th class="num">Знаков</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${chapters}">
+        <td class="num" th:text="${c.ordinal()}">1</td><td th:text="${c.name()}">Название</td><td class="num" th:text="${#strings.length(c.text())}">0</td>
+        <td><span class="stamp" th:classappend="${c.status() == 'approved'} ? 'approved' : 'pending'" th:text="${c.status() == 'approved'} ? 'согласована' : 'ждёт согласования'">статус</span></td>
+        <td><form th:if="${c.status() == 'draft' and p.status() == 'editing'}" class="inline" th:action="@{/editor/projects/{id}/chapters/{cid}/approve(id=${p.id()}, cid=${c.id()})}" method="post">
+          <button class="btn sm" type="submit">Согласовать</button></form></td>
+      </tr>
+      <tr th:if="${chapters.isEmpty()}"><td colspan="5" class="empty">Литературный редактор ещё не разбил рукопись на главы.</td></tr>
+    </tbody>
+  </table></div>
+  <details class="slip" style="margin-top:1rem" th:if="${!history.isEmpty()}">
+    <summary class="mono" th:text="'История изменений рукописи: ' + ${history.size()} + ' верс.'">история</summary>
+    <ul class="rows"><li th:each="v : ${history}"><span class="mono" th:text="${#temporals.format(v.at(), 'dd.MM.yyyy HH:mm')} + ' · ' + ${v.by()}">дата</span><span class="mono muted" th:text="${v.chars()} + ' знаков'"></span></li></ul>
+  </details>
+
+  <h2 id="ills">Иллюстрации</h2>
+  <p class="muted">↑ ↓ — выбор строки, <kbd>V</kbd> — открыть портфолио художника выбранной работы.</p>
+  <div class="ledger-wrap"><table class="ledger">
+    <thead><tr><th>Работа</th><th>Художник</th><th>Назначение</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="i : ${ills}" th:attr="data-href=@{/editor/artists/{id}(id=${i.artistId()})}">
+        <td><a th:href="@{/files/illustration/{id}(id=${i.id()})}" target="_blank" rel="noopener"><img class="thumb" th:src="@{/files/illustration/{id}(id=${i.id()})}" alt="Иллюстрация"></a></td>
+        <td><span th:text="${i.artist()}">ФИО</span><div class="mono muted" th:if="${i.versions() > 0}" th:text="'версий: ' + ${i.versions() + 1}"></div></td>
+        <td th:text="${@labels.status(i.purpose())}">обложка</td>
+        <td><span class="stamp" th:classappend="${i.status()}" th:text="${@labels.status(i.status())}">статус</span></td>
+        <td><div class="actions">
+          <a class="btn sm ghost" th:href="@{/editor/artists/{id}(id=${i.artistId()})}" data-hotkey="v" title="Портфолио (V)">Портфолио</a>
+          <th:block th:if="${i.status() == 'uploaded' and p.status() == 'editing'}">
+            <form class="inline" th:action="@{/editor/projects/{id}/illustrations/{iid}/review(id=${p.id()}, iid=${i.id()})}" method="post">
+              <input type="hidden" name="decision" value="approve"><button class="btn sm" type="submit">Согласовать</button></form>
+            <form class="inline" th:action="@{/editor/projects/{id}/illustrations/{iid}/review(id=${p.id()}, iid=${i.id()})}" method="post">
+              <input type="hidden" name="decision" value="reject"><button class="btn sm ghost" type="submit">Вернуть</button></form>
+          </th:block></div></td>
+      </tr>
+      <tr th:if="${ills.isEmpty()}"><td colspan="5" class="empty">Иллюстраций пока нет.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="layout">Макет, тираж и передача в производство</h2>
+  <ul class="rows">
+    <li><span>1. Макет (формат, обложка, где какой текст и иллюстрации)</span>
+      <span><span class="stamp" th:classappend="${layout != null and layout.status() == 'approved'} ? 'approved' : 'pending'"
+                  th:text="${layout == null} ? 'не создан' : (${layout.status() == 'approved'} ? 'утверждён' : 'черновик')">статус</span>
+        <a class="mono" style="margin-left:.8rem" th:href="@{/editor/projects/{id}/layout(id=${p.id()})}">конструктор →</a></span></li>
+    <li><span>2. Тираж (типография, материалы, число экземпляров)</span>
+      <span><span class="stamp" th:classappend="${#lists.isEmpty(editions)} ? 'pending' : 'approved'"
+                  th:text="${#lists.isEmpty(editions)} ? 'не запланирован' : ${#lists.size(editions)} + ' шт.'">тираж</span>
+        <a class="mono" style="margin-left:.8rem" th:href="@{/editor/projects/{id}/edition(id=${p.id()})}">планирование →</a></span></li>
+  </ul>
+  <div class="slip" th:if="${p.status() == 'editing'}" style="margin-top:1rem">
+    <p>Для передачи должны быть: подписаны договоры, согласованы все главы и иллюстрации, утверждён макет и запланирован тираж — это проверяет сервер. После передачи текст, иллюстрации и макет закрыты для правок.</p>
+    <form th:action="@{/editor/projects/{id}/to-production(id=${p.id()})}" method="post" data-confirm="Передать проект в производство? Редактура будет закрыта.">
+      <button class="btn red" type="submit">Передать в производство</button></form>
+  </div>
+  <div class="slip" th:if="${p.status() != 'editing'}" style="margin-top:1rem">
+    <p>Проект в производстве: менеджер производства скачивает макет, подтверждает запуск и завершение.</p>
+    <ul class="rows"><li th:each="e : ${editions}"><span th:text="${e.printing() + ' · ' + e.copies() + ' экз.'}">тираж</span>
+      <span class="stamp" th:classappend="${e.status()}" th:text="${@labels.status(e.status())}">статус</span></li></ul>
+    <p th:if="${layout != null}"><a class="btn ghost sm" th:href="@{/editor/layouts/{id}/pdf(id=${layout.id()})}">Скачать макет (PDF)</a></p>
+  </div>
+</main>
+</body>
+</html>

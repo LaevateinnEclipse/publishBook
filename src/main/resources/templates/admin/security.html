@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Защита данных · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Хеширование и шифрование</p><h1>Защита <em>данных</em></h1>
+    <p class="lead">Пароли необратимо хешируются, персональные данные пользователей — шифруются. Алгоритм шифрования выбирает администратор.</p></div>
+
+  <div class="two">
+    <section>
+      <h3>Хеширование</h3>
+      <ul class="rows">
+        <li><span>Пароли</span><b class="mono">bcrypt, cost 12</b></li>
+        <li><span>Хешей bcrypt в базе</span><b class="mono" th:text="${info.bcrypt()} + ' из ' + ${info.total()}">0</b></li>
+        <li><span>Поиск по почте (слепой индекс)</span><b class="mono">HMAC-SHA256</b></li>
+      </ul>
+      <p class="muted">Пароль восстановить нельзя даже администратору: хранится только хеш со случайной солью. Почта в таблице зашифрована, а для входа ищется по её HMAC-отпечатку.</p>
+    </section>
+    <section>
+      <h3>Что зашифровано сейчас</h3>
+      <ul class="rows"><li th:each="t : ${info.byTag()}"><span th:text="${t.key == 'A1' ? 'AES-256-GCM (A1)' : (t.key == 'C1' ? 'ChaCha20-Poly1305 (C1)' : 'без шифрования')}">алгоритм</span><b class="mono" th:text="${t.value} + ' польз.'">0</b></li></ul>
+      <p class="muted">Шифруются: фамилия, имя, отчество, телефон, почта.</p>
+    </section>
+  </div>
+
+  <h2>Алгоритм шифрования</h2>
+  <form th:action="@{/admin/security/algorithm}" method="post" data-confirm="Применить выбранный алгоритм шифрования?">
+    <div class="algo">
+      <label th:each="a : ${algos}">
+        <input type="radio" name="algo" th:value="${a.name()}" th:checked="${a.name() == info.current()}">
+        <b th:text="${a.title}">AES</b>
+        <small th:text="${a.name() == 'AES_GCM' ? 'Стандарт блочного шифрования, аппаратное ускорение на большинстве процессоров.' : 'Потоковый шифр, быстрый и без аппаратной поддержки; альтернатива AES.'}"></small>
+        <span class="stamp active cur-tag" th:if="${a.name() == info.current()}">активен</span>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" name="reencrypt" value="true" checked>
+      <span>Перешифровать все существующие данные пользователей. Выполняется одной транзакцией: при сбое ничего не изменится. Если не отмечать — новым алгоритмом будут шифроваться только новые и изменённые записи, старые останутся читаемыми.</span></label>
+    <button class="btn red" type="submit">Применить</button>
+  </form>
+
+  <h2>Как это выглядит в таблице</h2>
+  <p class="muted">Администратор видит только зашифрованное значение — расшифровать его без мастер-ключа приложения невозможно.</p>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>№</th><th>Что лежит в столбце «почта»</th></tr></thead>
+    <tbody><tr th:each="s : ${info.samples()}"><td class="num" th:text="${s.id()}">1</td><td><code class="cipher" th:text="${s.stored()}">A1:…</code></td></tr></tbody>
+  </table></div>
+</main>
+</body>
+</html>

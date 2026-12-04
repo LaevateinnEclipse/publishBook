@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Мои книги · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Кабинет автора</p><h1>Ваши <em>изданные книги</em></h1>
+    <p class="lead">Книга появляется здесь, когда типография завершила тираж.</p></div>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>Название</th><th class="num">Год</th><th class="num">Страниц</th><th class="num">Тираж</th></tr></thead>
+    <tbody>
+      <tr th:each="b : ${items}"><td><span class="t" th:text="${b.title()}">Название</span></td>
+        <td class="num" th:text="${b.year()}">0</td><td class="num" th:text="${b.pages()}">0</td><td class="num" th:text="${b.copies()}">0</td></tr>
+      <tr th:if="${items.isEmpty()}"><td colspan="4" class="empty">Изданных книг пока нет.</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

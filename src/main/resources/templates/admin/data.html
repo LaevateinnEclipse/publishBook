@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Копии и архив · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Сохранность данных</p><h1>Резервные копии и <em>архив</em></h1>
+    <p class="lead">Ночной полный бэкап в 02:00 с хранением 14 дней; в 02:30 старые записи переносятся в архивные таблицы.</p></div>
+
+  <section>
+    <h3>Резервное копирование</h3>
+    <form th:action="@{/admin/data/backup}" method="post" class="actions"><button class="btn red" type="submit">Создать копию сейчас</button></form>
+    <div class="ledger-wrap" style="margin-top:1.2rem">
+    <table class="ledger">
+      <thead><tr><th>Файл</th><th>Создан</th><th class="num">Размер</th><th>Восстановление</th></tr></thead>
+      <tbody>
+        <tr th:each="b : ${backups}">
+          <td class="mono" th:text="${b.name()}">ghost_….dump</td>
+          <td class="mono" th:text="${#temporals.format(b.modified(), 'dd.MM.yyyy HH:mm')}">дата</td>
+          <td class="num" th:text="${#numbers.formatDecimal(b.size() / 1024.0, 1, 0)} + ' КБ'">0</td>
+          <td>
+            <form class="inline actions" th:action="@{/admin/data/restore}" method="post" data-confirm="Восстановление заменит текущие данные содержимым копии. Продолжить?">
+              <input type="hidden" name="name" th:value="${b.name()}">
+              <input type="text" name="confirm" placeholder="ВОССТАНОВИТЬ" style="width:10rem" autocomplete="off" required>
+              <button class="btn sm" type="submit">Восстановить</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${backups.isEmpty()}"><td colspan="4" class="empty">Копий пока нет</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <h2>Архив старых записей</h2>
+  <div class="two">
+    <section>
+      <p>В архивные таблицы переносятся: журнал аудита и события, отклонённые рукописи (с историей версий и перепиской), старые версии иллюстраций, завершённые тиражи. Финансовые данные не архивируются.</p>
+      <form th:action="@{/admin/data/archive}" method="post" data-confirm="Перенести старые записи в архив?">
+        <label class="f" style="max-width:18rem"><span>Старше (дней)</span><input type="number" name="days" min="1" max="3650" th:value="${archiveDays}" required></label>
+        <button class="btn red" type="submit">Перенести в архив</button>
+      </form>
+    </section>
+    <section>
+      <ul class="rows"><li th:each="c : ${archiveCounts}"><span class="mono" th:text="${c.key}">таблица</span><b class="mono" th:text="${c.value}">0</b></li></ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

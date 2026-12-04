@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Реестр рукописей · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Редактор проекта</p><h1>Стопка <em>рукописей</em></h1>
+    <p class="lead">↑ ↓ — выбор строки, <kbd>Ctrl</kbd>+<kbd>O</kbd> — открыть, <kbd>A</kbd> — принять, <kbd>D</kbd> — отклонить.</p></div>
+
+  <div class="chips">
+    <a class="chip" th:classappend="${status == null or status == ''} ? 'on'" th:href="@{/editor(all=1)}">все</a>
+    <a class="chip" th:classappend="${status == 'submitted'} ? 'on'" th:href="@{/editor(status='submitted')}" th:text="'на рассмотрении · ' + ${counts['submitted']}">на рассмотрении</a>
+    <a class="chip" th:classappend="${status == 'approved'} ? 'on'" th:href="@{/editor(status='approved')}" th:text="'принятые · ' + ${counts['approved']}">принятые</a>
+    <a class="chip" th:classappend="${status == 'rejected'} ? 'on'" th:href="@{/editor(status='rejected')}" th:text="'отклонённые · ' + ${counts['rejected']}">отклонённые</a>
+  </div>
+
+  <form method="get" th:action="@{/editor}" class="filters">
+    <label class="f"><span>Поиск по названию</span><input type="search" name="q" th:value="${q}" placeholder="например, «типография»"></label>
+    <label class="f"><span>Статус</span><select name="status"><option value="">любой</option>
+      <option value="submitted" th:selected="${status == 'submitted'}">на рассмотрении</option>
+      <option value="approved" th:selected="${status == 'approved'}">принята</option>
+      <option value="rejected" th:selected="${status == 'rejected'}">отклонена</option></select></label>
+    <label class="f"><span>Жанр</span><select name="genre"><option value="">любой</option>
+      <option th:each="g : ${genres}" th:value="${g.id()}" th:text="${g.name()}" th:selected="${genre != null and genre == g.id()}"></option></select></label>
+    <label class="f"><span>Стиль иллюстраций</span><select name="style"><option value="">любой</option>
+      <option th:each="s : ${styles}" th:value="${s.id()}" th:text="${s.name()}" th:selected="${style != null and style == s.id()}"></option></select></label>
+    <label class="f"><span>Сортировка</span><select name="sort">
+      <option value="date" th:selected="${sort == 'date'}">по дате</option><option value="title" th:selected="${sort == 'title'}">по названию</option>
+      <option value="genre" th:selected="${sort == 'genre'}">по жанру</option><option value="status" th:selected="${sort == 'status'}">по статусу</option></select></label>
+    <input type="hidden" name="dir" th:value="${dir}">
+    <button class="btn" type="submit">Применить</button>
+  </form>
+  <form method="post" th:action="@{/editor/filter}" class="actions" style="margin-bottom:1rem">
+    <input type="hidden" name="status" th:value="${status}"><input type="hidden" name="genre" th:value="${genre}"><input type="hidden" name="style" th:value="${style}">
+    <input type="hidden" name="q" th:value="${q}"><input type="hidden" name="sort" th:value="${sort}"><input type="hidden" name="dir" th:value="${dir}">
+    <button class="btn ghost sm" type="submit">★ Сохранить этот фильтр по умолчанию</button>
+    <a class="mono" th:href="@{/editor(sort=${sort}, dir=${dir == 'asc' ? 'desc' : 'asc'}, status=${status}, genre=${genre}, style=${style}, q=${q})}" th:text="${dir == 'asc' ? '↑ по возрастанию' : '↓ по убыванию'}">порядок</a>
+  </form>
+
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <caption th:text="'Найдено: ' + ${pg.total()}">Найдено</caption>
+    <thead><tr><th>Рукопись</th><th>Автор</th><th>Жанр</th><th>Стиль</th><th>Загружена</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${pg.items()}" th:attr="data-href=@{/editor/manuscripts/{id}(id=${m.id()})}">
+        <td><span class="t" th:text="${m.title()}">Название</span></td>
+        <td th:text="${m.author()}">автор</td>
+        <td th:text="${m.genre()}">жанр</td>
+        <td th:text="${m.style() ?: '—'}">стиль</td>
+        <td class="mono" th:text="${#temporals.format(m.addedAt(), settings.dateFormat())}">дата</td>
+        <td><span class="stamp" th:classappend="${m.status()}" th:text="${@labels.status(m.status())}">статус</span></td>
+        <td>
+          <div class="actions" th:if="${m.status() == 'submitted'}">
+            <form class="inline" th:action="@{/editor/manuscripts/{id}/review(id=${m.id()})}" method="post">
+              <input type="hidden" name="decision" value="approve"><input type="hidden" name="back" value="registry">
+              <button class="btn sm" type="submit" data-hotkey="a" data-act="approve" title="Принять (A)">Принять</button></form>
+            <form class="inline" th:action="@{/editor/manuscripts/{id}/review(id=${m.id()})}" method="post" data-confirm="Отклонить рукопись? Решение необратимо.">
+              <input type="hidden" name="decision" value="reject"><input type="hidden" name="back" value="registry">
+              <button class="btn sm ghost" type="submit" data-hotkey="d" data-act="reject" title="Отклонить (D)">Отклонить</button></form>
+          </div>
+        </td>
+      </tr>
+      <tr th:if="${pg.items().isEmpty()}"><td colspan="7" class="empty">По этим условиям рукописей нет</td></tr>
+    </tbody>
+  </table></div>
+  <div th:replace="~{fragments/pager :: pager(${pg})}"></div>
+</main>
+</body>
+</html>

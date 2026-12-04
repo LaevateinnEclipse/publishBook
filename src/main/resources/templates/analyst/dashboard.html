@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Показатели · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Аналитик</p><h1>Пульс <em>издательства</em></h1>
+    <p class="lead">Показатели рассчитываются по данным базы, персональные данные скрыты. Любой график можно сохранить как картинку.</p></div>
+
+  <form method="get" th:action="@{/analyst}" class="filters" style="grid-template-columns:1fr 1fr auto">
+    <label class="f"><span>Период с</span><input type="date" name="from" th:value="${from}" required></label>
+    <label class="f"><span>по</span><input type="date" name="to" th:value="${to}" required></label>
+    <button class="btn" type="submit">Показать</button>
+  </form>
+
+  <th:block th:if="${d != null}">
+    <div class="slips">
+      <div class="slip" th:each="k : ${d.kpis()}"><div class="n" th:text="${k.value()}">0</div><div class="l" th:text="${k.label()}">показатель</div>
+        <div class="mono muted" th:text="${k.hint()}"></div></div>
+    </div>
+
+    <div class="charts">
+      <figure class="chart wide"><canvas id="c1" height="300" th:attr="data-chart=${chIncome}"></canvas>
+        <figcaption><button class="btn sm ghost" type="button" data-png="c1">Сохранить PNG</button></figcaption></figure>
+      <figure class="chart"><canvas id="c2" height="300" th:attr="data-chart=${chFunnel}"></canvas>
+        <figcaption><button class="btn sm ghost" type="button" data-png="c2">Сохранить PNG</button></figcaption></figure>
+      <figure class="chart"><canvas id="c3" height="300" th:attr="data-chart=${chEditions}"></canvas>
+        <figcaption><button class="btn sm ghost" type="button" data-png="c3">Сохранить PNG</button></figcaption></figure>
+      <figure class="chart"><canvas id="c4" height="300" th:attr="data-chart=${chContracts}"></canvas>
+        <figcaption><button class="btn sm ghost" type="button" data-png="c4">Сохранить PNG</button></figcaption></figure>
+    </div>
+    <p style="margin-top:1.6rem"><a class="btn red" th:href="@{/reports(from=${from}, to=${to})}">Подробные отчёты и экспорт →</a></p>
+  </th:block>
+  <script th:src="@{/js/charts.js}" defer></script>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Портфолио · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Портфолио художника</p><h1 th:text="${a.name()}">Художник</h1></div>
+  <div class="gal">
+    <figure class="frame-img" th:each="it : ${items}">
+      <img th:src="@{/files/portfolio/{id}(id=${it.id()})}" th:alt="${it.name()}" loading="lazy">
+      <figcaption><b th:text="${it.name()}">Название</b><span class="mono muted" th:text="${it.style() + ' · ' + #temporals.format(it.added(), settings.dateFormat())}"></span></figcaption>
+    </figure>
+  </div>
+  <p class="empty" th:if="${items.isEmpty()}">В портфолио пока нет работ.</p>
+  <p style="margin-top:1.6rem"><a class="btn" th:href="@{/editor/artists}">← Ко всем художникам</a></p>
+</main>
+</body>
+</html>

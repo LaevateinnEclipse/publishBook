@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Журнал · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Мониторинг действий</p><h1>Журнал <em>аудита</em></h1>
+    <p class="lead">Кто, когда и что изменил — со значениями «до» и «после». Персональные данные и тексты в журнал не попадают, IP в выгрузке маскируется.</p></div>
+
+  <form method="get" th:action="@{/admin/audit}" class="filters" style="grid-template-columns: 1fr 1fr 1fr auto auto">
+    <label class="f"><span>Сущность</span><select name="entity"><option value="">все</option>
+      <option th:each="e : ${entities}" th:value="${e}" th:text="${e}" th:selected="${e == entity}"></option></select></label>
+    <label class="f"><span>Действие</span><select name="action"><option value="">все</option>
+      <option th:each="a : ${ {'INSERT','UPDATE','DELETE','LOGIN','ACCESS_DENIED'} }" th:value="${a}" th:text="${a}" th:selected="${a == action}"></option></select></label>
+    <label class="f"><span>№ пользователя</span><input type="number" name="user" th:value="${user}" min="1"></label>
+    <button class="btn" type="submit">Найти</button>
+    <a class="btn ghost" th:href="@{/admin/audit.csv(entity=${entity}, action=${action}, user=${user})}">CSV ↓</a>
+  </form>
+
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <caption th:text="'Записей: ' + ${audit.total()}">Записей</caption>
+    <thead><tr><th>Время</th><th>Кто</th><th>Действие</th><th>Объект</th><th>До → после</th><th>IP</th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${audit.items()}">
+        <td class="mono" th:text="${#temporals.format(r.at(), 'dd.MM.yy HH:mm:ss')}">время</td>
+        <td th:text="${r.user()}">кто</td>
+        <td><span class="stamp" th:classappend="${r.action() == 'ACCESS_DENIED'} ? 'rejected' : (${r.action() == 'DELETE'} ? 'WARN' : 'INFO')" th:text="${r.action()}">UPDATE</span></td>
+        <td class="mono"><span th:text="${r.entity()}">таблица</span><span th:if="${r.entityId() != null}" th:text="' #' + ${r.entityId()}"></span></td>
+        <td><pre class="json" th:if="${r.oldData() != null}" th:text="'− ' + ${r.oldData()}" th:title="${r.oldData()}"></pre>
+            <pre class="json" th:if="${r.newData() != null}" th:text="'+ ' + ${r.newData()}" th:title="${r.newData()}"></pre></td>
+        <td class="mono" th:text="${r.ip()}">ip</td>
+      </tr>
+      <tr th:if="${audit.items().isEmpty()}"><td colspan="6" class="empty">Записей по этому фильтру нет</td></tr>
+    </tbody>
+  </table></div>
+  <div th:replace="~{fragments/pager :: pager(${audit})}"></div>
+
+  <h2>Системные события и аварийные операции</h2>
+  <div class="chips">
+    <a class="chip" th:classappend="${level == null or level == ''} ? 'on'" th:href="@{/admin/audit}">все</a>
+    <a class="chip" th:classappend="${level == 'ERROR'} ? 'on'" th:href="@{/admin/audit(level='ERROR')}">аварии</a>
+    <a class="chip" th:classappend="${level == 'WARN'} ? 'on'" th:href="@{/admin/audit(level='WARN')}">предупреждения</a>
+    <a class="chip" th:classappend="${level == 'INFO'} ? 'on'" th:href="@{/admin/audit(level='INFO')}">инфо</a>
+  </div>
+  <div class="ledger-wrap">
+  <table class="ledger">
+    <thead><tr><th>Время</th><th>Уровень</th><th>Источник</th><th>Сообщение</th><th>Кто / IP</th></tr></thead>
+    <tbody>
+      <tr th:each="e : ${events.items()}">
+        <td class="mono" th:text="${#temporals.format(e.at(), 'dd.MM.yy HH:mm:ss')}">время</td>
+        <td><span class="stamp" th:classappend="${e.level()}" th:text="${@labels.status(e.level())}">инфо</span></td>
+        <td class="mono" th:text="${e.source()}">auth</td>
+        <td th:text="${e.message()}">сообщение</td>
+        <td class="mono muted" th:text="${(e.actor() ?: '—') + ' · ' + (e.ip() ?: '')}"></td>
+      </tr>
+      <tr th:if="${events.items().isEmpty()}"><td colspan="5" class="empty">Событий нет</td></tr>
+    </tbody>
+  </table></div>
+</main>
+</body>
+</html>

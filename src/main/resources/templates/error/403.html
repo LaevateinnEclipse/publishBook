@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Нет доступа · ghost</title></head>
+<body>
+<main>
+  <p class="kicker">Ошибка 403</p>
+  <h1>Эта страница — <em>не для вас</em></h1>
+  <p class="lead">У вашей роли нет доступа к этому разделу. Попытка записана в журнал аудита.</p>
+  <p><span class="stamp rejected big">доступ закрыт</span></p>
+  <p style="margin-top:1.6rem"><a class="btn" th:href="@{/}">Вернуться в свой кабинет</a></p>
+</main>
+</body>
+</html>

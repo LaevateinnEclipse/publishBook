@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Рукопись · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="${m.genre()} + (${m.style() != null} ? ' · стиль: ' + ${m.style()} : '') + ' · ' + ${m.author()}">жанр</p>
+    <h1 th:text="${m.title()}">Название</h1>
+    <p style="margin-top:1rem"><span class="stamp big" th:classappend="${m.status()}" th:text="${@labels.status(m.status())}">статус</span>
+      <span class="mono muted" th:text="' загружена ' + ${#temporals.format(m.addedAt(), settings.dateFormat())} + (${m.versions()} > 0 ? ' · версий в истории: ' + ${m.versions()} : '')"></span></p>
+    <div class="actions" th:if="${m.status() == 'submitted'}" style="margin-top:1.2rem">
+      <form class="inline" th:action="@{/editor/manuscripts/{id}/review(id=${m.id()})}" method="post">
+        <input type="hidden" name="decision" value="approve">
+        <button class="btn red" type="submit" data-hotkey="a">Принять (A)</button></form>
+      <form class="inline" th:action="@{/editor/manuscripts/{id}/review(id=${m.id()})}" method="post" data-confirm="Отклонить рукопись? Решение необратимо.">
+        <input type="hidden" name="decision" value="reject">
+        <button class="btn" type="submit" data-hotkey="d">Отклонить (D)</button></form>
+    </div>
+  </div>
+
+  <div class="two">
+    <section>
+      <h3>Текст</h3>
+      <div class="manuscript" th:text="${m.text()}">текст</div>
+    </section>
+    <section>
+      <h3>Договор</h3>
+      <div class="slip" th:if="${contract != null}">
+        <div class="l" th:text="'№ ' + ${contract.number()}">№</div>
+        <ul class="rows"><li><span>Статус</span><span class="stamp" th:classappend="${contract.status()}" th:text="${@labels.status(contract.status())}">статус</span></li>
+          <li><span>Вознаграждение</span><b class="mono" th:text="${#numbers.formatDecimal(contract.price(), 1, 'WHITESPACE', 2, 'COMMA')} + ' ₽'">0</b></li></ul>
+        <p><a class="btn ghost sm" th:href="@{/contracts/{id}/pdf(id=${contract.id()})}">Скачать договор (PDF)</a></p>
+      </div>
+      <form th:if="${contract == null and m.status() == 'approved'}" th:action="@{/editor/manuscripts/{id}/contract(id=${m.id()})}" method="post" data-save>
+        <label class="f"><span>Вознаграждение, ₽</span><input type="number" name="price" min="1" step="0.01" required></label>
+        <label class="f"><span>Действует до</span><input type="date" name="end"></label>
+        <label class="f"><span>Условия</span><textarea name="conditions" rows="4" maxlength="4000" style="min-height:6rem" required></textarea></label>
+        <button class="btn red" type="submit">Оформить договор</button>
+      </form>
+      <p class="muted" th:if="${contract == null and m.status() != 'approved'}">Договор можно оформить только для принятой рукописи.</p>
+
+      <h3>Изданные книги автора</h3>
+      <ul class="rows"><li th:each="b : ${books}"><span th:text="${b.title()}">Название</span><span class="mono muted" th:text="${b.year() + ' · ' + b.copies() + ' экз.'}"></span></li></ul>
+      <p class="muted" th:if="${books.isEmpty()}">У автора пока нет изданных книг.</p>
+
+      <h3 id="chat">Переписка с автором</h3>
+      <div class="chat">
+        <div class="msg" th:each="g : ${messages}" th:classappend="${g.senderId() == me.id} ? 'mine'">
+          <div class="w" th:text="${g.sender() + ' · ' + #temporals.format(g.at(), 'dd.MM HH:mm')}">кто</div><p th:text="${g.body()}">сообщение</p></div>
+        <p class="muted" th:if="${messages.isEmpty()}">Сообщений пока нет.</p>
+      </div>
+      <form th:action="@{/editor/manuscripts/{id}/messages(id=${m.id()})}" method="post">
+        <label class="f"><span>Сообщение автору</span><textarea name="body" rows="3" maxlength="2000" style="min-height:5rem" required></textarea></label>
+        <button class="btn" type="submit">Отправить</button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

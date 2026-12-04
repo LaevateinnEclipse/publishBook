@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Рукопись · ghost</title></head>
+<body>
+<main>
+  <div class="head">
+    <p class="kicker" th:text="${m.genre()} + (${m.style() != null} ? ' · стиль иллюстраций: ' + ${m.style()} : '')">жанр</p>
+    <h1 th:text="${m.title()}">Название</h1>
+    <p style="margin-top:1rem"><span class="stamp big" th:classappend="${m.status()}" th:text="${@labels.status(m.status())}">статус</span>
+      <span class="mono muted" th:text="' загружена ' + ${#temporals.format(m.addedAt(), settings.dateFormat())}"></span></p>
+  </div>
+
+  <div class="slip" th:if="${contract != null and contract.status() == 'pending'}" style="margin-bottom:1.4rem"><span class="tape"></span>
+    По рукописи подготовлен договор <b th:text="${contract.number()}">GH-…</b> — <a th:href="@{/author/contracts}">подписать →</a></div>
+  <div class="slip" th:if="${contract != null and contract.status() == 'active'}" style="margin-bottom:1.4rem">
+    Договор <b th:text="${contract.number()}">GH-…</b> подписан — рукопись в работе у издательства.</div>
+
+  <div class="two">
+    <section>
+      <h3>Текст</h3>
+      <div class="manuscript" th:text="${m.text()}">текст</div>
+    </section>
+    <section id="chat">
+      <h3>Переписка с редактором</h3>
+      <div class="chat">
+        <div class="msg" th:each="g : ${messages}" th:classappend="${g.senderId() == me.id} ? 'mine'">
+          <div class="w" th:text="${g.sender() + ' · ' + #temporals.format(g.at(), 'dd.MM HH:mm')}">кто</div>
+          <p th:text="${g.body()}">сообщение</p>
+        </div>
+        <p class="muted" th:if="${messages.isEmpty()}">Сообщений пока нет.</p>
+      </div>
+      <form th:action="@{/author/manuscripts/{id}/messages(id=${m.id()})}" method="post">
+        <label class="f"><span>Сообщение</span><textarea name="body" rows="3" maxlength="2000" style="min-height:5rem" required></textarea></label>
+        <button class="btn" type="submit">Отправить</button>
+      </form>
+      <form th:if="${m.status() != 'approved'}" th:action="@{/author/manuscripts/{id}/delete(id=${m.id()})}" method="post"
+            data-confirm="Удалить рукопись без возможности восстановления?" style="margin-top:2rem">
+        <button class="btn ghost sm" type="submit">Удалить рукопись</button>
+      </form>
+      <p class="muted mono" th:if="${m.status() == 'approved'}" style="margin-top:2rem">Принятую рукопись удалить нельзя.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

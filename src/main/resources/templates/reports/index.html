@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Отчёты · ghost</title></head>
+<body>
+<main>
+  <div class="head"><p class="kicker">Отчётность</p><h1>Отчёты и <em>экспорт</em></h1>
+    <p class="lead">Выберите отчёт и период, затем выгрузите его в Excel, CSV или PDF. Каждая выгрузка записывается в журнал аудита.</p></div>
+
+  <div class="chips">
+    <a class="chip" th:each="t : ${types}" th:classappend="${t.key == type} ? 'on'" th:text="${t.value}"
+       th:href="@{/reports(type=${t.key}, from=${from}, to=${to})}">отчёт</a>
+  </div>
+
+  <form method="get" th:action="@{/reports}" class="filters" style="grid-template-columns:1fr 1fr auto">
+    <input type="hidden" name="type" th:value="${type}">
+    <label class="f"><span>С</span><input type="date" name="from" th:value="${from}" required></label>
+    <label class="f"><span>По</span><input type="date" name="to" th:value="${to}" required></label>
+    <button class="btn" type="submit">Сформировать</button>
+  </form>
+
+  <th:block th:if="${report != null}">
+    <p class="muted mono" th:text="${report.subtitle()}">период</p>
+    <div class="actions" style="margin:1rem 0">
+      <a class="btn red" data-export th:href="@{/reports/export(type=${type}, from=${from}, to=${to}, format='xlsx')}" title="Ctrl+E">Excel (.xlsx)</a>
+      <a class="btn" th:href="@{/reports/export(type=${type}, from=${from}, to=${to}, format='pdf')}">PDF</a>
+      <a class="btn ghost" th:href="@{/reports/export(type=${type}, from=${from}, to=${to}, format='csv')}">CSV</a>
+      <span class="muted mono"><kbd>Ctrl</kbd>+<kbd>E</kbd> — быстрый экспорт в Excel</span>
+    </div>
+    <div class="ledger-wrap">
+    <table class="ledger">
+      <caption th:text="${report.title() + ' · строк: ' + report.rows().size()}">отчёт</caption>
+      <thead><tr><th th:each="c : ${report.columns()}" th:text="${c}">колонка</th></tr></thead>
+      <tbody>
+        <tr th:each="row : ${report.rows()}">
+          <td th:each="cell : ${row}" th:classappend="${@fmt.isNumber(cell)} ? 'num'"
+              th:text="${@fmt.cell(cell)}">значение</td>
+        </tr>
+        <tr th:if="${report.rows().isEmpty()}"><td th:colspan="${report.columns().size()}" class="empty">За выбранный период данных нет</td></tr>
+      </tbody>
+      <tfoot th:if="${report.totals() != null and !report.rows().isEmpty()}">
+        <tr><th th:each="cell : ${report.totals()}" th:classappend="${@fmt.isNumber(cell)} ? 'num'"
+              th:text="${@fmt.cell(cell)}">итого</th></tr>
+      </tfoot>
+    </table></div>
+  </th:block>
+</main>
+</body>
+</html>

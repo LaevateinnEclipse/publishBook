@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Регистрация · ghost</title></head>
+<body><main class="page narrow">
+  <p class="kicker">Новый пользователь</p><h1>Создать аккаунт</h1>
+  <div class="flash err" th:if="${err}" th:text="${err}"></div>
+  <form th:action="@{/register}" method="post" class="stack">
+    <fieldset class="f" style="border:1px solid var(--ink);padding:.8rem 1rem">
+      <legend class="mono">Кто вы?</legend>
+      <label style="display:block"><input type="radio" name="role" value="AUTHOR" checked> Автор — присылаю рукописи</label>
+      <label style="display:block"><input type="radio" name="role" value="ARTIST"> Художник — делаю иллюстрации и обложки</label>
+    </fieldset>
+    <label class="f"><span>Имя</span><input name="name" required maxlength="100" autocomplete="given-name"></label>
+    <label class="f"><span>Фамилия</span><input name="surname" required maxlength="100" autocomplete="family-name"></label>
+    <label class="f"><span>Отчество (необязательно)</span><input name="middleName" maxlength="100"></label>
+    <label class="f"><span>Телефон (необязательно)</span><input name="phone" maxlength="30" autocomplete="tel"></label>
+    <label class="f"><span>Email</span><input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+    <label class="f"><span>Пароль</span><input type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password"><small>Не менее 12 символов.</small></label>
+    <button class="btn red" type="submit">Зарегистрироваться</button>
+  </form>
+  <p><a th:href="@{/login}">Уже есть аккаунт? Войти</a></p>
+</main></body></html>

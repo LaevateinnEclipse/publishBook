@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(~{::title}, ~{::main})}">
+<head><title>Ошибка · ghost</title></head>
+<body>
+<main>
+  <p class="kicker">Ошибка сервера</p>
+  <h1>Что-то пошло <em>не по макету</em></h1>
+  <p class="lead">Запрос не удалось выполнить. Попробуйте ещё раз; если ошибка повторяется — сообщите администратору.</p>
+  <p style="margin-top:1.6rem"><a class="btn" th:href="@{/}">На главную</a></p>
+</main>
+</body>
+</html>
